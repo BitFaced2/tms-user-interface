@@ -13,4 +13,5 @@ test-results/
 *.pem
 .env
 release-feed.json
+*.spec
 

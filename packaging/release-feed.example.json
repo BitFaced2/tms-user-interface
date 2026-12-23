@@ -1,0 +1,4 @@
+{
+  "feed_url": "https://YOUR-UPDATE-HOST/tms/stable.json",
+  "publisher_thumbprints": ["REPLACE_WITH_YOUR_40_CHARACTER_CERTIFICATE_THUMBPRINT"]
+}

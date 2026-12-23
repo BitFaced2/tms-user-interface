@@ -1,0 +1,6 @@
+{
+  "version": "0.2.0",
+  "installer_url": "https://YOUR-UPDATE-HOST/tms/TMS-Setup-0.2.0.exe",
+  "sha256": "REPLACE_WITH_SHA256_OF_THE_SIGNED_INSTALLER",
+  "notes": "Describe the additions and any deliberate behavior changes in this release."
+}
