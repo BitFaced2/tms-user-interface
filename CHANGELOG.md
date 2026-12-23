@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 — Reliable interface file loading
+
+- Serve the interface with explicit HTML, JavaScript, CSS, and image content types instead of relying on Windows registry mappings. Incorrect mappings could cause Edge to block styles and scripts, leaving a broken layout and unresponsive buttons.
+- Preserve browser security headers, automation logic, playback timing, settings, and the original scripts.
+- Add a regression check for incorrect OS mappings, exercise the browser suite with those mappings, and verify content types in the packaged executable.
+- Reproduced and resolved the failure in local Microsoft Edge with simulated incorrect mappings. The station's actual cause and its Windows 10 installation still need confirmation.
+
 ## 0.1.6 — PlayoutONE request compatibility
 
 - Restore the supplied sender's HTTP command encoding: spaces in `GET CURRENT PLAYER POSITION_MS` are sent as `%20`, rather than form-style `+` characters.

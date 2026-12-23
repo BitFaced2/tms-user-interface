@@ -1,10 +1,12 @@
 import json
+import mimetypes
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest.mock import patch
 
 from tms.app import Application, LocalServer, make_handler
 from tms.config import Settings, load_settings, save_settings
@@ -137,6 +139,21 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status["vmix"], "inactive")
         self.assertNotIn("dry_run", status)
         self.assertNotIn("dry_run", self.request("/api/settings"))
+
+    def test_interface_content_types_do_not_depend_on_windows_file_associations(self):
+        expected = {
+            "/": "text/html", "/app.js": "text/javascript", "/theme.js": "text/javascript",
+            "/styles.css": "text/css", "/brand.css": "text/css",
+            "/tms-logo.png": "image/png", "/tms-icon.png": "image/png",
+            "/tms-automation-icon.png": "image/png", "/favicon.ico": "image/png",
+        }
+        mimetypes.init()
+        with patch.dict(mimetypes.types_map, {extension: "text/plain" for extension in (".html", ".js", ".css", ".png")}):
+            for path, content_type in expected.items():
+                with self.subTest(path=path), urllib.request.urlopen(self.url + path) as response:
+                    self.assertEqual(response.headers.get_content_type(), content_type)
+                    self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+                    self.assertTrue(response.read())
 
     def test_hidden_mode_cannot_be_enabled_through_settings_api(self):
         settings = {**self.app.settings.to_dict(), "dry_run": True}

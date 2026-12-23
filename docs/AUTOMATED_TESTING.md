@@ -2,9 +2,9 @@
 
 Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts real broadcast software.
 
-## Coverage in 0.1.6
+## Coverage in 0.1.7
 
-**66 Python checks and 13 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
+**67 Python checks and 13 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
 
 | Scenario | What is checked |
 | --- | --- |
@@ -24,6 +24,7 @@ Studio or game equipment is not needed to run the automated suite. Test code sup
 | Settings migration | Old mode flag removed; old timing defaults upgraded and custom delays preserved; exact backups retained, repeated loading safe, invalid legacy settings left untouched |
 | Browser closed and reopened | Background automation keeps running and the connection warning is still visible on reopening |
 | Settings and interface | Persistence, disabled edits while running, unsaved changes, local-app disconnection, desktop/mobile layouts, and loaded TMS branding |
+| Windows file-type mappings | All allowlisted assets retain correct content types even with incorrect OS mappings; the browser suite runs with scripts/styles mapped to plain text in the isolated test process; packaged assets retain correct types and `nosniff` |
 | Light/dark theme | System-based default, remembered selection across reloads and navigation, system changes respecting the saved choice, and usable controls when browser storage is blocked |
 | Local API and updates | Origin/session checks, input validation, update-feed validation, corrupt download rejection, and trusted signer verification checks |
 | Packaged Windows app | Fresh and upgraded profiles start stopped without a mode setting; all browser assets, operator-only documentation, existing-instance detection, and clean exit |
@@ -33,6 +34,8 @@ The 25-cycle check uses a virtual clock; it is a repeatability check, not a long
 For the 0.1.3 layout change, an additional browser inspection confirmed the stopped overview fits without page scrolling at 1920×960, 1440×900, 1366×768, 1366×680, and 1280×720 CSS pixels. At 1024×768 and 390×844 the page scrolls vertically without horizontal overflow. Expanded advanced settings remain reachable by scrolling. Warnings and unusually long content may require additional space.
 
 ## Run locally
+
+For 0.1.7, a separate before/after reproduction used installed Microsoft Edge 159.0.4402.72 with JavaScript and CSS deliberately mapped to plain text in the test server process. Before the fix, Edge blocked both file types and the Settings button did not open its view. After the fix, Edge reported no console errors, rendered the styled page, and opened Settings. No Windows registry settings were changed. This confirms the app defect and correction; it does not establish the station's actual file associations or validate its Windows 10 installation.
 
 ```powershell
 python -m unittest discover -s tests -v

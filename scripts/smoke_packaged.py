@@ -52,10 +52,18 @@ def check_profile(executable, legacy=False):
                         assert settings[key] == saved[key] == value
             else:
                 assert (settings["poll_seconds"], settings["frozen_polls"], settings["play_delay_seconds"], settings["idle_delay_seconds"]) == (0.5, 3, 0, 8)
-            for path in ("/", "/app.js", "/theme.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-automation-icon.png"):
+            assets = {
+                "/": "text/html", "/app.js": "text/javascript", "/theme.js": "text/javascript",
+                "/styles.css": "text/css", "/brand.css": "text/css",
+                "/tms-logo.png": "image/png", "/tms-icon.png": "image/png",
+                "/tms-automation-icon.png": "image/png", "/favicon.ico": "image/png",
+            }
+            for path, content_type in assets.items():
                 with urllib.request.urlopen(base + path) as response:
                     content = response.read()
                     assert response.status == 200 and content
+                    assert response.headers.get_content_type() == content_type
+                    assert response.headers["X-Content-Type-Options"] == "nosniff"
                     if path in ("/", "/app.js"):
                         for removed in (b"dry_run", b"test-banner", b"mode-badge", b"Test mode", b"simulated"):
                             assert removed not in content

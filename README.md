@@ -12,7 +12,7 @@ The supplied scripts are preserved privately byte-for-byte. Public copies in [`o
 
 ## First use on Windows
 
-1. Install [TMS-Setup-0.1.6.exe](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.6/TMS-Setup-0.1.6.exe), or extract the entire [portable Windows ZIP](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.6/TMS-User-Interface-0.1.6-Windows.zip). Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install [TMS-Setup-0.1.7.exe](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.7/TMS-Setup-0.1.7.exe), or extract the entire [portable Windows ZIP](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.7/TMS-User-Interface-0.1.7-Windows.zip). Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
@@ -112,7 +112,7 @@ npm run test:ui
 
 Tests use simulated/local HTTP endpoints. They do not contact a real PlayoutONE or vMix installation. Real broadcast interoperability still needs a supervised rehearsal.
 
-The current automated suite includes **66 Python checks and 13 browser checks**, including original HTTP command encoding, complete ad breaks, separate confirmation delays, short playback gaps, lost connections, recovery, settings migration, theme preferences, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
+The current automated suite includes **67 Python checks and 13 browser checks**, including interface loading with incorrect Windows file-type mappings, original HTTP command encoding, complete ad breaks, separate confirmation delays, short playback gaps, lost connections, recovery, settings migration, theme preferences, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
 
 The app uses the existing Total Media Sports sidebar logo and a custom red-and-blue broadcast monitor icon for Windows shortcuts, the executable, installer, and browser tab. [Brand asset provenance and icon generation prompt](docs/BRANDING.md).
 

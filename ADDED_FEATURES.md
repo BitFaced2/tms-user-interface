@@ -2,6 +2,12 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`. Their deployment address is redacted for public distribution; exact originals are retained privately.
 
+## Changed in 0.1.7
+
+- Make interface file types independent of Windows file associations so browsers can load the styles and button logic consistently.
+- Add regression coverage for incorrect file-type mappings and packaged response headers. No new operator controls or changes to broadcast behavior.
+- This corrects a reproduced interface-loading bug; confirmation on the reporting station's Windows 10 PC remains pending.
+
 ## Changed in 0.1.6
 
 - Restore the original sender's percent-encoded HTTP command format for PlayoutONE compatibility.

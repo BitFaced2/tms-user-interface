@@ -1,5 +1,6 @@
 """Disposable app and fake equipment for Playwright; no production settings used."""
 import json
+import mimetypes
 import socket
 import sys
 import tempfile
@@ -19,6 +20,11 @@ def unused_port():
 
 
 def main():
+    # Exercise all browser flows with incorrect OS MIME mappings. These changes
+    # affect only this test process, never the registry or the installed app.
+    mimetypes.init()
+    for extension in (".js", ".css"):
+        mimetypes.add_type("text/plain", extension)
     with tempfile.TemporaryDirectory(prefix="tms-browser-test-") as directory:
         simulator = BroadcastSimulator()
         app = Application(Path(directory))

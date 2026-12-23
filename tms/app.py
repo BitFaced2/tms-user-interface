@@ -1,7 +1,6 @@
 import argparse
 import hmac
 import json
-import mimetypes
 import os
 import secrets
 import sys
@@ -115,13 +114,26 @@ def make_handler(app):
                 return self.reply(200, app.status())
             if self.path == "/api/settings":
                 return self.reply(200, app.settings.to_dict())
-            static = {"/": "index.html", "/app.js": "app.js", "/theme.js": "theme.js", "/styles.css": "styles.css", "/brand.css": "brand.css", "/tms-logo.png": "tms-logo.png", "/tms-icon.png": "tms-icon.png", "/tms-automation-icon.png": "tms-automation-icon.png", "/favicon.ico": "tms-automation-icon.png"}
+            # Windows registry MIME mappings vary by computer. Incorrect script/style
+            # types are blocked by browsers under nosniff, so declare our asset types.
+            static = {
+                "/": ("index.html", "text/html; charset=utf-8"),
+                "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                "/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
+                "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+                "/brand.css": ("brand.css", "text/css; charset=utf-8"),
+                "/tms-logo.png": ("tms-logo.png", "image/png"),
+                "/tms-icon.png": ("tms-icon.png", "image/png"),
+                "/tms-automation-icon.png": ("tms-automation-icon.png", "image/png"),
+                "/favicon.ico": ("tms-automation-icon.png", "image/png"),
+            }
             if self.path not in static:
                 return self.reply(404, {"error": "Not found."})
-            path = bundle_root() / "web" / static[self.path]
+            filename, content_type = static[self.path]
+            path = bundle_root() / "web" / filename
             if not path.exists():
                 return self.reply(503, {"error": "The interface assets have not been built. Run npm run build."})
-            return self.reply(200, path.read_bytes(), mimetypes.guess_type(str(path))[0] or "application/octet-stream")
+            return self.reply(200, path.read_bytes(), content_type)
 
         def do_POST(self):
             if not self.allowed():
