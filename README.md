@@ -2,6 +2,8 @@
 
 A Windows control panel for the existing **PlayoutONE → vMix ad automation**. Broadcasters can enter settings, start or stop automation, monitor connections, and read activity without using a command line.
 
+**[Download the latest Windows release](https://github.com/BitFaced2/tms-user-interface/releases/latest)** — choose the `TMS-Setup` installer under **Assets**. No Python or Node.js is required. The **Source code** ZIPs are for developers.
+
 **Added:** browser interface, saved settings, connection-loss warnings, cancellation of pending switches when a connection fails, verified vMix output status, persistent logs, light/dark themes, a custom application icon, and operator-controlled update support. [Every addition and deliberate behavior change is recorded here.](ADDED_FEATURES.md)
 
 The supplied scripts are preserved privately byte-for-byte. Public copies in [`originals/`](originals/) and the root `.txt` files have the deployment address replaced with an example hostname; public Git history is sanitized too. The working application lives in `tms/`. This is an independent wrapper/refactor of those scripts, not an official PlayoutONE or vMix product. [Review the updated scripts, diff, and fixes.](docs/SCRIPT_REVIEW.md)
@@ -10,7 +12,7 @@ The supplied scripts are preserved privately byte-for-byte. Public copies in [`o
 
 ## First use on Windows
 
-1. Install `TMS-Setup-0.1.5.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install [TMS-Setup-0.1.5.exe](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.5/TMS-Setup-0.1.5.exe), or extract the entire [portable Windows ZIP](https://github.com/BitFaced2/tms-user-interface/releases/download/v0.1.5/TMS-User-Interface-0.1.5-Windows.zip). Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
