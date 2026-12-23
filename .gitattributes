@@ -1,0 +1,5 @@
+* text=auto
+ad_auto_client.txt -text
+ad_auto_server.txt -text
+originals/*.txt -text
+*.sh text eol=lf

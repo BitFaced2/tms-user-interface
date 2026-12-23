@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+build/
+dist/
+artifacts/
+.test-data/
+playwright-report/
+test-results/
+*.log
+*.pfx
+*.pem
+.env
+release-feed.json
+

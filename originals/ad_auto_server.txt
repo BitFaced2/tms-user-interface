@@ -1,0 +1,140 @@
+import socket
+import threading
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SERVER_PORT   = 5050         # keep whatever your working listener uses
+ALLOWED_IPS   = set()        # optional; empty = anyone
+
+VMIX_IP       = "127.0.0.1"
+VMIX_TCP_PORT = 8099
+VMIX_API      = "http://127.0.0.1:8088/api/"   # vMix Web Controller must be enabled
+ADS_INPUT     = "5"          # the List input
+STUDIO_INPUT  = "1"
+GRACE_MS      = 100         # further into the ad than this = let it finish
+END_MARGIN_MS = 700          # start the switch this close to the end
+DRY_RUN       = False
+
+desired = None               # input the client last asked for
+hold = None                  # set while waiting for an ad to finish
+
+
+def ts():
+    return datetime.now().strftime("%H:%M:%S")
+
+
+def switch_to(input_num):
+    if DRY_RUN:
+        print(f"[{ts()}] DRY RUN: would switch to input {input_num}")
+        return
+    url = f"{VMIX_API}?Function=Fade&Input={input_num}&Duration=500"
+    with urllib.request.urlopen(url, timeout=5) as r:
+        r.read()
+    print(f"[{ts()}] switched to input {input_num}")
+
+
+def read_ad():
+    """Info on the ad if input 5 is on program, otherwise None."""
+    with urllib.request.urlopen(VMIX_API, timeout=3) as r:
+        root = ET.fromstring(r.read())
+    if root.findtext("active") != ADS_INPUT:
+        return None
+    inp = root.find(f"./inputs/input[@number='{ADS_INPUT}']")
+    return {"pos": int(inp.get("position", "0")), "dur": int(inp.get("duration", "0")),
+            "state": inp.get("state"), "title": inp.get("title")}
+
+
+def ready_to_leave_ad():
+    global hold
+    try:
+        ad = read_ad()
+    except Exception as e:
+        print(f"[{ts()}] can't read vMix, switching anyway: {e}")
+        hold = None
+        return True
+
+    if ad is None or ad["state"] != "Running" or ad["dur"] <= 0:
+        hold = None
+        return True
+
+    if hold is None:
+        if ad["pos"] <= GRACE_MS:
+            return True
+        left = (ad["dur"] - ad["pos"]) / 1000
+        print(f"[{ts()}] ad is {ad['pos'] / 1000:.0f}s in, waiting {left:.0f}s for it to finish")
+        hold = {"title": ad["title"], "pos": ad["pos"],
+                "deadline": time.monotonic() + left + 5}
+        return False
+
+    finished = (ad["title"] != hold["title"]              # list moved to next item
+                or ad["pos"] < hold["pos"]                # restarted or moved on
+                or ad["dur"] - ad["pos"] <= END_MARGIN_MS  # at the end
+                or time.monotonic() > hold["deadline"])   # safety net
+    hold["pos"] = ad["pos"]
+    if finished:
+        hold = None
+    return finished
+
+
+def worker():
+    global hold
+    applied = None
+    while True:
+        time.sleep(0.2)
+        want = desired
+        if want is None or want == applied:
+            hold = None          # a new "playing" cancels any waiting
+            continue
+        try:
+            if want == STUDIO_INPUT and not ready_to_leave_ad():
+                continue
+            switch_to(want)
+            applied = want
+        except Exception as e:
+            print(f"[{ts()}] ERROR: {type(e).__name__}: {e}")
+            time.sleep(2)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        global desired
+        ip = self.client_address[0]
+        if ALLOWED_IPS and ip not in ALLOWED_IPS:
+            return self._reply(403, "no")
+        if self.path == "/status":
+            return self._reply(200, "alive")
+        if self.path == "/playing":
+            desired = ADS_INPUT
+        elif self.path == "/idle":
+            desired = STUDIO_INPUT
+        else:
+            return self._reply(404, "no")
+        print(f"[{ts()}] received {self.path} from {ip}")
+        self._reply(200, "OK")
+
+    def _reply(self, code, msg):
+        body = msg.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = False
+    daemon_threads = True
+
+
+if __name__ == "__main__":
+    threading.Thread(target=worker, daemon=True).start()
+    print(f"[{ts()}] Listening on :{SERVER_PORT}  DRY_RUN={DRY_RUN}")
+    Server(("0.0.0.0", SERVER_PORT), Handler).serve_forever()
+
