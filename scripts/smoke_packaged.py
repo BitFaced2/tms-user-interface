@@ -48,7 +48,7 @@ def check_profile(executable, legacy=False):
                 for key, value in previous.items():
                     if key != "dry_run":
                         assert settings[key] == saved[key] == value
-            for path in ("/", "/app.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-icon.png"):
+            for path in ("/", "/app.js", "/theme.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-automation-icon.png"):
                 with urllib.request.urlopen(base + path) as response:
                     content = response.read()
                     assert response.status == 200 and content
@@ -73,6 +73,7 @@ def check_profile(executable, legacy=False):
 def main():
     package = Path(__file__).resolve().parent.parent / "dist" / "TMS User Interface"
     executable = package / "TMS User Interface.exe"
+    assert (package / "tms-automation.ico").read_bytes()[:4] == b"\x00\x00\x01\x00"
     guide = (package / "README.md").read_text(encoding="utf-8")
     assert "Start automation" in guide and "test" not in guide.lower()
     for development_file in ("tests", "docs", "ADDED_FEATURES.md", "CHANGELOG.md"):

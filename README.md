@@ -2,7 +2,7 @@
 
 A Windows control panel for the existing **PlayoutONE → vMix ad automation**. Broadcasters can enter settings, start or stop automation, monitor connections, and read activity without using a command line.
 
-**Added:** browser interface, saved settings, connection-loss warnings, cancellation of pending switches when a connection fails, verified vMix output status, persistent logs, and operator-controlled update support. [Every addition and deliberate behavior change is recorded here.](ADDED_FEATURES.md)
+**Added:** browser interface, saved settings, connection-loss warnings, cancellation of pending switches when a connection fails, verified vMix output status, persistent logs, light/dark themes, a custom application icon, and operator-controlled update support. [Every addition and deliberate behavior change is recorded here.](ADDED_FEATURES.md)
 
 The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), as well as their original root-level `.txt` files and the first Git commit. The working application lives in `tms/`. This is an independent wrapper/refactor of those scripts, not an official PlayoutONE or vMix product.
 
@@ -10,7 +10,7 @@ The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), 
 
 ## First use on Windows
 
-1. Install `TMS-Setup-0.1.3.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install `TMS-Setup-0.1.4.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
@@ -20,6 +20,8 @@ The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), 
 Automation starts **stopped** on every application launch, including after an update. Closing the browser does **not** stop it. Use **Stop automation** to stop; use **Exit application** after stopping to close the background app. Opening the shortcut again reopens the existing instance.
 
 The overview uses compact spacing to fit typical desktop windows. Settings, expanded sections, warnings, and smaller windows can scroll as needed; controls are never hidden to force the page to fit.
+
+Use the **Light/Dark** button at the top right to change appearance. The initial theme follows your computer's preference; your selection is then remembered in this browser. [Dark-theme preview](docs/overview-dark.png). A browser extension may still recolor the page; exclude `http://127.0.0.1:8765` from that extension if you want the app's own colors.
 
 For development on this computer, the generated browser files are committed: double-click `launch.pyw` with Python 3.10+ installed. See [development](#development) if changing the interface.
 
@@ -106,9 +108,9 @@ npm run test:ui
 
 Tests use simulated/local HTTP endpoints. They do not contact the deployment address in the supplied scripts, a real PlayoutONE installation, or a real vMix installation. Real broadcast interoperability still needs a supervised rehearsal.
 
-The current automated suite includes **56 Python checks and 10 browser checks**, including complete ad breaks, lost connections, recovery, settings migration, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
+The current automated suite includes **56 Python checks and 12 browser checks**, including complete ad breaks, lost connections, recovery, settings migration, theme preferences, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
 
-The app uses the existing Total Media Sports logo and square icon, with red, blue, and charcoal styling. [Brand asset provenance](docs/BRANDING.md).
+The app uses the existing Total Media Sports sidebar logo and a custom red-and-blue broadcast monitor icon for Windows shortcuts, the executable, installer, and browser tab. [Brand asset provenance and icon generation prompt](docs/BRANDING.md).
 
 To build the no-console Windows app:
 

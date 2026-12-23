@@ -19,6 +19,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed.' }
     # Ship operator guidance only; source history and development records stay in GitHub.
     Copy-Item -LiteralPath 'docs/OPERATOR_GUIDE.md' -Destination 'dist/TMS User Interface/README.md' -Force
+    Copy-Item -LiteralPath 'build/tms.ico' -Destination 'dist/TMS User Interface/tms-automation.ico' -Force
     $appVersion = (& $Python -c 'from tms import __version__; print(__version__)').Trim()
     & $Python 'scripts/package_zip.py' $appVersion
     if ($LASTEXITCODE -ne 0) { throw 'Portable ZIP creation failed.' }

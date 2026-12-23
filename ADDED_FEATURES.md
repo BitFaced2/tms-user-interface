@@ -2,6 +2,13 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`; neither is edited.
 
+## Added in 0.1.4
+
+- Light/dark theme button in the top-right corner. Initially follows the system color preference, then remembers the operator's selection per browser. Changing themes does not alter automation settings or interrupt operation.
+- Native dark styling for all views, forms, warnings, dialogs, and status indicators. The compact layout remains unchanged.
+- Custom broadcast monitor icon in TMS red, blue, charcoal, and white, used for the browser tab, executable, installer, desktop shortcut, and Start menu shortcut. Shortcuts explicitly reference the installed icon file. Existing source logos remain preserved.
+- No changes to automation or connection handling. Browser recoloring extensions can still override page appearance.
+
 ## Changed in 0.1.3
 
 - Remove the top-right computer-role badge and the two introductory lines above the overview. Computer role is still configured in Settings.

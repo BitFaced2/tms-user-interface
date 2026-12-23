@@ -16,6 +16,8 @@ The receiver must be reachable on the configured port, and the vMix Web Controll
 
 ## Run automation
 
+The **Light/Dark** button at the top right changes the interface's appearance. It follows your computer's preference initially, then remembers your selection in this browser. It does not affect automation. If a browser extension changes the colors too, turn that extension off for this app's local address.
+
 Open **Overview** and choose **Start automation**. Normal operation monitors PlayoutONE and sends vMix switching commands. Check that the connections are responding.
 
 - When PlayoutONE plays, the app requests the ads input.

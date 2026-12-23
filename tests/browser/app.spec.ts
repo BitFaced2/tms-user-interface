@@ -87,6 +87,44 @@ test('mobile layout has no horizontal overflow', async ({ page }) => {
   await page.screenshot({ path: 'artifacts/mobile.png', fullPage: true });
 });
 
+test('theme follows the system initially and remembers the operator choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  const toggle = page.getByRole('button', { name: 'Dark theme', exact: true });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.setViewportSize({ width: 1366, height: 680 });
+  await page.screenshot({ path: 'artifacts/overview-dark.png', fullPage: true });
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await toggle.click();
+  for (const view of ['Settings', 'Updates', 'Overview']) {
+    await page.getByRole('button', { name: view, exact: true }).click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(page.getByText('Unsaved changes', { exact: true })).toBeHidden();
+  await expect(page.locator('#start-button')).toBeEnabled();
+});
+
+test('theme control works when browser storage is unavailable', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage disabled', 'SecurityError'); } });
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await page.getByRole('button', { name: 'Dark theme', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#start-button')).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
 test('loss of the local app marks displayed readings as stale', async ({ page }) => {
   await page.route('**/api/status', route => route.abort());
   await expect(page.locator('#offline-banner')).toBeVisible({ timeout: 6000 });

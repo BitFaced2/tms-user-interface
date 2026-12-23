@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 — Themes and custom application icon
+
+- Add a top-right light/dark toggle with a system-based default and a remembered browser preference.
+- Style every operator screen, form, warning, and confirmation dialog for dark mode while retaining the compact layout.
+- Add a custom TMS-colored broadcast monitor icon; explicitly assign it to desktop and Start menu shortcuts as well as using it in the executable, installer, and browser tab.
+- Add browser checks for theme persistence and unavailable browser storage; preserve existing automation behavior.
+
 ## 0.1.3 — Compact overview
 
 - Remove the top-right PlayoutONE/vMix role badge and the overview's introductory tagline and description.

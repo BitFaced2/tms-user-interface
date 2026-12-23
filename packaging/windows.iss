@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.3"
+  #define AppVersion "0.1.4"
 #endif
 [Setup]
 AppId={{7CDA2B0A-E15A-488F-839D-A36F19D6209C}
@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayIcon={app}\TMS User Interface.exe
+UninstallDisplayIcon={app}\tms-automation.ico
 
 [Files]
 Source: "..\dist\TMS User Interface\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -36,8 +36,8 @@ Type: files; Name: "{app}\ADDED_FEATURES.md"
 Type: files; Name: "{app}\CHANGELOG.md"
 
 [Icons]
-Name: "{autoprograms}\TMS User Interface"; Filename: "{app}\TMS User Interface.exe"
-Name: "{autodesktop}\TMS User Interface"; Filename: "{app}\TMS User Interface.exe"
+Name: "{autoprograms}\TMS User Interface"; Filename: "{app}\TMS User Interface.exe"; IconFilename: "{app}\tms-automation.ico"
+Name: "{autodesktop}\TMS User Interface"; Filename: "{app}\TMS User Interface.exe"; IconFilename: "{app}\tms-automation.ico"
 
 [Run]
 Filename: "{app}\TMS User Interface.exe"; Description: "Open TMS User Interface"; Flags: nowait postinstall skipifsilent
