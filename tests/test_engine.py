@@ -28,14 +28,14 @@ class EngineTests(unittest.TestCase):
         self.state = State(Path(self.temp.name))
         self.io = FakeConnections()
         self.now = 0.0
-        self.engine = Engine(Settings(dry_run=False, connection_key="a" * 24), self.state, self.io, lambda: self.now)
+        self.engine = Engine(Settings(connection_key="a" * 24), self.state, self.io, lambda: self.now)
 
     def tearDown(self):
         self.state.close()
         self.temp.cleanup()
 
-    def signal(self, state, source_ok=True, dry_run=False):
-        return self.engine.accept_signal({"state": state, "source_ok": source_ok, "test_mode": dry_run})
+    def signal(self, state, source_ok=True):
+        return self.engine.accept_signal({"state": state, "source_ok": source_ok})
 
     def test_playing_requests_original_ads_input_once(self):
         self.signal("playing")
@@ -88,18 +88,16 @@ class EngineTests(unittest.TestCase):
         self.engine.server_tick()
         self.assertEqual(self.io.switches, ["5"])
 
-    def test_test_mode_never_calls_switch(self):
-        self.engine.settings.dry_run = True
-        self.signal("playing", dry_run=True)
-        self.engine.server_tick()
-        self.assertEqual(self.io.switches, [])
-        self.assertTrue(self.state.snapshot()["last_switch"]["simulated"])
-
-    def test_test_sender_cannot_control_live_receiver(self):
+    def test_legacy_simulated_sender_cannot_control_receiver(self):
         with self.assertRaises(ValueError):
-            self.signal("playing", dry_run=True)
+            self.engine.accept_signal({"state": "playing", "source_ok": True, "test_mode": True})
         self.engine.server_tick()
         self.assertEqual(self.io.switches, [])
+
+    def test_legacy_normal_sender_remains_compatible(self):
+        self.engine.accept_signal({"state": "playing", "source_ok": True, "test_mode": False})
+        self.engine.server_tick()
+        self.assertEqual(self.io.switches, ["5"])
 
     def test_stopped_engine_cannot_switch_or_accept_signals(self):
         self.signal("playing")

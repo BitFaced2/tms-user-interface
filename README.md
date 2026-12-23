@@ -2,20 +2,20 @@
 
 A Windows control panel for the existing **PlayoutONE → vMix ad automation**. Broadcasters can enter settings, start or stop automation, monitor connections, and read activity without using a command line.
 
-**Added:** browser interface, saved settings, connection-loss warnings, cancellation of pending switches when a connection fails, verified vMix output status, persistent logs, test mode, and operator-controlled update support. [Every addition and deliberate behavior change is recorded here.](ADDED_FEATURES.md)
+**Added:** browser interface, saved settings, connection-loss warnings, cancellation of pending switches when a connection fails, verified vMix output status, persistent logs, and operator-controlled update support. [Every addition and deliberate behavior change is recorded here.](ADDED_FEATURES.md)
 
 The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), as well as their original root-level `.txt` files and the first Git commit. The working application lives in `tms/`. This is an independent wrapper/refactor of those scripts, not an official PlayoutONE or vMix product.
 
-![The TMS overview screen, with automation stopped and test mode enabled](docs/overview.png)
+![The TMS overview screen, with automation stopped](docs/overview.png)
 
 ## First use on Windows
 
-1. Install `TMS-Setup-0.1.1.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install `TMS-Setup-0.1.2.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
-5. Start in **Test mode**, which is the initial default. It reads real playback/status information, passes health signals, and records simulated switches, but never issues a vMix switching command.
-6. After checking the wiring in a rehearsal, stop automation, turn test mode off on both sides, save, and start again.
+5. Review the settings with your studio technician, then choose **Start automation**. This starts normal operation and sends vMix switching commands as playback changes.
+6. Check the connection indicators and the output reported by vMix. Use **Stop automation** when finished.
 
 Automation starts **stopped** on every application launch, including after an update. Closing the browser does **not** stop it. Use **Stop automation** to stop; use **Exit application** after stopping to close the background app. Opening the shortcut again reopens the existing instance.
 
@@ -25,7 +25,7 @@ For development on this computer, the generated browser files are committed: dou
 
 On the vMix computer, choose **Receiver**, enable the vMix Web Controller, set **Receiver access** to **Other computers on the network**, and configure the ads/studio inputs. Allow the configured receiver TCP port (default `5050`) through Windows Firewall on the appropriate **private** network. The app does not modify firewall or router rules.
 
-On the PlayoutONE computer, choose **Sender**. Enter the receiver's private address and port, and copy the receiver's **connection key** into the sender's settings. Set the same test/live mode on both computers. The interface explains mismatches as a connection warning.
+On the PlayoutONE computer, choose **Sender**. Enter the receiver's private address and port, and copy the receiver's **connection key** into the sender's settings. Keep both computers on the same application version.
 
 Use a trusted private network or VPN. The connection key authenticates signals but does not encrypt plain HTTP. No public port forwarding is required on a shared private network; do not expose the receiver directly to the internet. If your approved network design uses a forwarded port, the sender's external port may differ from the receiver's local listening port, as in the originals.
 
@@ -67,6 +67,8 @@ The app includes an **Updates** screen, version checks, release notes, a downloa
 
 Stop automation on both computers before updating. An installer may restart the app; vMix stays running. Settings and logs are outside the installation directory and are preserved. Automation remains stopped afterward. The packaged app cannot enforce a maintenance window on another computer. Keep the previous installer for manual rollback; automatic rollback is not implemented.
 
+**Upgrading to 0.1.2:** close the app and run the new installer on both computers. The former test-mode setting is removed automatically; addresses, keys, inputs, and timing are retained. An exact copy of the previous settings is saved as `settings.pre-0.1.2.json` in the data directory. There is no mode selection: starting automation always runs normal operation. The installed package includes a short [operator guide](docs/OPERATOR_GUIDE.md); development and testing documentation stays in this repository.
+
 ## Files and data
 
 | Location | Purpose |
@@ -102,7 +104,7 @@ npm run test:ui
 
 Tests use simulated/local HTTP endpoints. They do not contact the deployment address in the supplied scripts, a real PlayoutONE installation, or a real vMix installation. Real broadcast interoperability still needs a supervised rehearsal.
 
-The current automated suite includes **53 Python checks and 10 browser checks**, including complete ad breaks, lost connections, recovery, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
+The current automated suite includes **56 Python checks and 10 browser checks**, including complete ad breaks, lost connections, recovery, settings migration, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
 
 The app uses the existing Total Media Sports logo and square icon, with red, blue, and charcoal styling. [Brand asset provenance](docs/BRANDING.md).
 

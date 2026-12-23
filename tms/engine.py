@@ -44,7 +44,7 @@ class Engine:
                 self.state.set(playout="checking", receiver="checking")
                 self.spawn(self.client_loop, "PlayoutONE monitor")
             self.state.set(running=True, stopping=False)
-            self.state.event("Automation started in test mode. No vMix switching commands will be sent." if self.settings.dry_run else "Automation started.")
+            self.state.event("Automation started.")
         except Exception:
             self.stop()
             raise
@@ -89,24 +89,24 @@ class Engine:
         self.state.set(requested=None, waiting_for_ad=False)
 
     def accept_signal(self, payload):
-        if not isinstance(payload, dict) or set(payload) != {"state", "source_ok", "test_mode"}:
+        if not isinstance(payload, dict) or set(payload) not in ({"state", "source_ok"}, {"state", "source_ok", "test_mode"}):
             raise ValueError("Invalid signal.")
         command = payload["state"]
-        if command not in (None, "playing", "idle") or type(payload["source_ok"]) is not bool or type(payload["test_mode"]) is not bool:
+        if command not in (None, "playing", "idle") or type(payload["source_ok"]) is not bool:
             raise ValueError("Invalid signal.")
-        if payload["test_mode"] != self.settings.dry_run:
-            self.state.warning("mode", "The sender and receiver have different test-mode settings. Output is left unchanged.")
+        # Refuse simulated signals from old installations; never reinterpret them as live commands.
+        if payload.get("test_mode", False) is not False:
+            self.state.warning("sender", "The sender configuration is incompatible. Update both computers and restart automation. Output left unchanged.")
             with self.lock:
                 self.source_ok = False
                 self.invalidate()
-            raise ValueError("Set test mode the same way on both computers.")
+            raise ValueError("Update both computers to a compatible version.")
         with self.lock:
             if self.stop_event.is_set():
                 raise ValueError("Automation is stopping.")
             self.last_signal = self.clock()
             self.source_ok = payload["source_ok"]
             self.state.set(last_signal=datetime.now(timezone.utc).isoformat(), client="connected" if self.source_ok else "unavailable")
-            self.state.warning("mode", None)
             if not self.source_ok:
                 self.invalidate()
                 self.state.warning("sender", "The sender is stopped or cannot read PlayoutONE. Output left unchanged; check the sender computer.")
@@ -155,7 +155,7 @@ class Engine:
                 if self.path != "/status":
                     return self.reply(404, {"error": "Not found. Use the updated sender."})
                 status = engine.state.snapshot()
-                self.reply(200, {"protocol": 1, "running": status["running"], "vmix": status["vmix"], "client": status["client"], "active_input": status["active_input"], "requested": status["requested"], "test_mode": engine.settings.dry_run})
+                self.reply(200, {"protocol": 1, "running": status["running"], "vmix": status["vmix"], "client": status["client"], "active_input": status["active_input"], "requested": status["requested"]})
 
             def do_POST(self):
                 if not self.authorized():
@@ -221,7 +221,7 @@ class Engine:
                         last_send = self.clock()
                 except Exception:
                     self.state.set(receiver="unavailable")
-                    self.state.warning("receiver", "Receiver connection lost. Output left unchanged; check the address, connection key, and matching test-mode settings.")
+                    self.state.warning("receiver", "Receiver connection lost. Output left unchanged; check the address, connection key, and software versions on both computers.")
                     # Re-establish a fresh, stable source state before sending a recovered command.
                     confirmation.reset()
                     sent_state = None
@@ -280,19 +280,15 @@ class Engine:
                 return True
             self.gate.reset()
             self.state.set(waiting_for_ad=False)
-            if self.settings.dry_run:
-                self.state.event(f"Test mode: would fade to input {want}. No switch sent.")
-                self.state.set(last_switch={"input": want, "verified": False, "simulated": True})
-            else:
-                try:
-                    self.io.switch(want)
-                except Exception:
-                    self.invalidate()
-                    self.state.warning("switch", "vMix did not acknowledge the switch. Its outcome is unknown; check the output. Waiting for fresh playback information.")
-                    return False
-                self.pending_verification = (want, self.clock())
-                self.state.event(f"Requested a fade to input {want}; awaiting vMix confirmation.")
-                self.state.set(last_switch={"input": want, "verified": False})
+            try:
+                self.io.switch(want)
+            except Exception:
+                self.invalidate()
+                self.state.warning("switch", "vMix did not acknowledge the switch. Its outcome is unknown; check the output. Waiting for fresh playback information.")
+                return False
+            self.pending_verification = (want, self.clock())
+            self.state.event(f"Requested a fade to input {want}; awaiting vMix confirmation.")
+            self.state.set(last_switch={"input": want, "verified": False})
             self.applied = want
             return True
 

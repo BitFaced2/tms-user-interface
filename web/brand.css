@@ -65,8 +65,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .form-panel label, .advanced label { color: #3c5069; }
 input:not([type=checkbox]), select { background: #fcfdff; border-color: #d5dfea; color: #2b405c; }
 .field-help { color: #697b94; }
-.toggle-field { background: #f2f5f9; }
-input[type=checkbox] { accent-color: var(--brand-blue); }
 .form-description { color: #62758e; }
 .advanced summary > span { color: #6c7f98; }
 .form-actions > span { color: #60748f; }

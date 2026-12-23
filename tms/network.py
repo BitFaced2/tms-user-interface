@@ -37,7 +37,8 @@ class Connections:
         return fetch(f"{self.settings.playout_url}?{query}").decode("utf-8", errors="replace").strip()
 
     def signal(self, state, source_ok):
-        data = fetch(self.settings.receiver_url.rstrip("/") + "/signal", {"state": state, "source_ok": source_ok, "test_mode": self.settings.dry_run}, self.settings.connection_key)
+        # The fixed legacy field keeps normal-operation receivers from 0.1.x compatible.
+        data = fetch(self.settings.receiver_url.rstrip("/") + "/signal", {"state": state, "source_ok": source_ok, "test_mode": False}, self.settings.connection_key)
         response = json.loads(data)
         if response.get("protocol") != 1 or not response.get("accepted"):
             raise ValueError("The receiver did not acknowledge this signal.")

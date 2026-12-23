@@ -19,7 +19,7 @@ class SettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)
             first = load_settings(path)
-            self.assertTrue(first.dry_run)
+            self.assertNotIn("dry_run", first.to_dict())
             self.assertEqual(first.delay_seconds, 5)
             first.ads_input = "8"
             save_settings(path, first)
@@ -39,6 +39,33 @@ class SettingsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_settings(path.parent)
             self.assertEqual(path.read_text(), "bad json")
+
+    def test_legacy_settings_retire_mode_and_preserve_all_other_values(self):
+        for old_mode in (True, False):
+            with self.subTest(old_mode=old_mode), tempfile.TemporaryDirectory() as folder:
+                directory = Path(folder)
+                current = self.valid(ads_input="8", delay_seconds=7.0)
+                old = {**current, "dry_run": old_mode}
+                original = json.dumps(old, indent=2).encode("utf-8")
+                (directory / "settings.json").write_bytes(original)
+                migrated = load_settings(directory)
+                self.assertEqual(migrated.to_dict(), current)
+                self.assertEqual(json.loads((directory / "settings.json").read_text()), current)
+                self.assertEqual((directory / "settings.pre-0.1.2.json").read_bytes(), original)
+                self.assertEqual(load_settings(directory).to_dict(), current)
+                self.assertEqual((directory / "settings.pre-0.1.2.json").read_bytes(), original)
+
+    def test_invalid_legacy_settings_are_not_migrated_or_overwritten(self):
+        for changes in ({"dry_run": "yes"}, {"dry_run": True, "ads_input": "1"}):
+            with self.subTest(changes=changes), tempfile.TemporaryDirectory() as folder:
+                directory = Path(folder)
+                path = directory / "settings.json"
+                original = json.dumps(self.valid(**changes)).encode()
+                path.write_bytes(original)
+                with self.assertRaises(ValueError):
+                    load_settings(directory)
+                self.assertEqual(path.read_bytes(), original)
+                self.assertFalse((directory / "settings.pre-0.1.2.json").exists())
 
 
 class ApiTests(unittest.TestCase):
@@ -69,6 +96,15 @@ class ApiTests(unittest.TestCase):
         status = self.request("/api/status")
         self.assertFalse(status["running"])
         self.assertEqual(status["vmix"], "inactive")
+        self.assertNotIn("dry_run", status)
+        self.assertNotIn("dry_run", self.request("/api/settings"))
+
+    def test_hidden_mode_cannot_be_enabled_through_settings_api(self):
+        settings = {**self.app.settings.to_dict(), "dry_run": True}
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.request("/api/settings", settings)
+        self.assertEqual(error.exception.code, 400)
+        self.assertNotIn("dry_run", self.app.settings.to_dict())
 
     def test_mutations_require_session_token(self):
         with self.assertRaises(urllib.error.HTTPError) as error:

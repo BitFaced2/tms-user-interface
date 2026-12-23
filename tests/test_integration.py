@@ -66,7 +66,7 @@ class IntegrationTests(unittest.TestCase):
         self.broadcast = Broadcast()
         port = self.broadcast.server.server_port
         receiver_port = available_port()
-        settings = Settings(dry_run=False, playout_url=f"http://127.0.0.1:{port}/playout", vmix_url=f"http://127.0.0.1:{port}/vmix", receiver_url=f"http://127.0.0.1:{receiver_port}", listen_port=receiver_port, connection_key="test-connection-key-12345", poll_seconds=0.2, delay_seconds=0.2)
+        settings = Settings(playout_url=f"http://127.0.0.1:{port}/playout", vmix_url=f"http://127.0.0.1:{port}/vmix", receiver_url=f"http://127.0.0.1:{receiver_port}", listen_port=receiver_port, connection_key="test-connection-key-12345", poll_seconds=0.2, delay_seconds=0.2)
         self.engine = Engine(settings, self.state)
 
     def tearDown(self):
@@ -104,12 +104,16 @@ class IntegrationTests(unittest.TestCase):
             urllib.request.urlopen(request)
         self.assertEqual(error.exception.code, 404)
 
-    def test_test_mode_exercises_network_without_switching(self):
-        self.engine.settings.dry_run = True
+    def test_receiver_status_exposes_actual_output_without_mode_fields(self):
         self.engine.launch()
-        self.wait_for(lambda: self.state.snapshot()["last_switch"] is not None)
-        self.assertTrue(self.state.snapshot()["last_switch"]["simulated"])
-        self.assertEqual(self.broadcast.switches, [])
+        self.wait_for(lambda: self.state.snapshot()["last_switch"] and self.state.snapshot()["last_switch"].get("verified"))
+        request = urllib.request.Request(self.engine.settings.receiver_url + "/status", headers={"Authorization": "Bearer " + self.engine.settings.connection_key})
+        with urllib.request.urlopen(request) as response:
+            status = json.load(response)
+        self.assertEqual(status["active_input"], "5")
+        self.assertEqual(status["vmix"], "connected")
+        self.assertNotIn("test_mode", status)
+        self.assertNotIn("dry_run", status)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ test('dashboard is stopped, readable, and has no browser errors', async ({ page 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Automation overview' })).toBeVisible();
   await expect(page.locator('#automation-label')).toHaveText('Stopped');
-  await expect(page.locator('#mode-badge')).toHaveText('Test mode');
+  await expect(page.locator('#mode-badge')).toHaveCount(0);
   await expect(page.locator('#activity-list')).toContainText('Interface ready');
   const logo = page.getByRole('img', { name: 'Total Media Sports', exact: true });
   await expect(logo).toBeVisible();
@@ -51,7 +51,7 @@ test('settings persist and unsaved edits block starting', async ({ page }) => {
   await page.screenshot({ path: 'artifacts/settings.png', fullPage: true });
 });
 
-test('connection warnings keep test mode honest and stop leaves output alone', async ({ page }) => {
+test('connection warnings remain visible and stopping leaves output alone', async ({ page }) => {
   // Use a local closed port, never the real PlayoutONE or vMix defaults.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('PlayoutONE address').fill('http://127.0.0.1:1/');
@@ -95,11 +95,6 @@ test('loss of the local app marks displayed readings as stale', async ({ page })
 });
 
 test('a complete simulated ad break returns to studio only at the ad end', async ({ page, request }) => {
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('checkbox', { name: /Test mode/ }).uncheck();
-  await page.getByRole('button', { name: 'Save settings', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Settings saved.');
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await page.getByRole('button', { name: 'Start automation', exact: true }).click();
   await expect(page.locator('#output-title')).toHaveText('Ads · input 5', { timeout: 10000 });
   await expect(page.locator('#switch-value')).toHaveText('Confirmed by vMix');
@@ -117,9 +112,6 @@ test('a complete simulated ad break returns to studio only at the ad end', async
 });
 
 test('source loss holds the output, survives closing the tab, and recovers', async ({ page, request, context }) => {
-  const settings = await fixture(request, '/api/settings');
-  await fixture(request, '/api/settings', { ...settings, dry_run: false });
-  await page.reload();
   await page.getByRole('button', { name: 'Start automation', exact: true }).click();
   await expect(page.locator('#output-title')).toHaveText('Ads · input 5', { timeout: 10000 });
   await fixture(request, '/__test/simulator', { playing: false });
@@ -142,13 +134,14 @@ test('source loss holds the output, survives closing the tab, and recovers', asy
   await reopened.close();
 });
 
-test('test mode simulates the entire handoff without any vMix commands', async ({ page, request }) => {
-  await page.getByRole('button', { name: 'Start automation', exact: true }).click();
-  await expect(page.locator('#switch-value')).toHaveText('Simulated · no command sent', { timeout: 10000 });
-  await expect(page.locator('#output-title')).toHaveText('Studio · input 1');
-  await fixture(request, '/__test/simulator', { playing: false });
-  await expect(page.locator('#requested-value')).toHaveText('Studio · input 1', { timeout: 10000 });
-  expect((await fixture(request, '/__test/simulator')).switches).toEqual([]);
+test('operator screens contain no test mode controls or simulation messaging', async ({ page, request }) => {
+  for (const view of ['Overview', 'Settings', 'Updates']) {
+    await page.getByRole('button', { name: view, exact: true }).click();
+    await expect(page.getByText(/test mode|live mode|simulate switching|switches are simulated|development copy/i)).toHaveCount(0);
+    await expect(page.locator('[name="dry_run"], #test-banner, #mode-badge')).toHaveCount(0);
+  }
+  expect(await fixture(request, '/api/settings')).not.toHaveProperty('dry_run');
+  expect(await fixture(request, '/api/status')).not.toHaveProperty('dry_run');
 });
 
 test('unavailable vMix is shown as unverified rather than a stale on-air input', async ({ page, request }) => {

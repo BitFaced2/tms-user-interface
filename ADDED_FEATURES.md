@@ -2,6 +2,13 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`; neither is edited.
 
+## Changed in 0.1.2
+
+- Remove the operator test-mode checkbox, badge, banner, simulated-switch messages, and runtime simulation path. **Start automation** always runs normal operation; every launch still starts stopped.
+- Automatically remove the obsolete saved mode flag, retaining all other settings and an exact backup of the old settings file. Reject simulated messages from older senders instead of converting them into switching commands.
+- Include only a concise operator guide in the Windows package. Remove previously bundled development documents during installer upgrades. Original scripts, addition history, and automated tests remain preserved in GitHub.
+- Keep the original playback/ad-end rules and agreed connection-loss behavior unchanged.
+
 ## Added in 0.1.1
 
 - Existing Total Media Sports logo and square icon applied to the interface, browser tab, Windows executable, and installer. The theme uses TMS red, blue, and charcoal; status colors keep their operational meanings.
@@ -24,9 +31,9 @@ The automation logic is unchanged in this release. The source logo/icon and orig
 | Persistent operator warnings | Visible in the open dashboard and saved to rotating logs; no external notifications |
 | Keep-output policy | Cancel pending switches upon detecting a failed connection; no fallback input or automatic studio return |
 | Fresh recovery | Discard stale source information and restart confirmation after a source/link failure |
-| Verified output | Show the input actually reported by vMix; distinguish requested, simulated, awaiting-confirmation, and confirmed switches |
-| Safe initial test mode | New installations start in test mode with automation stopped |
-| Test-mode agreement | A test sender cannot switch a live receiver, or vice versa |
+| Verified output | Show the input actually reported by vMix; distinguish requested, awaiting-confirmation, and confirmed switches; simulation display removed in 0.1.2 |
+| Initial test mode (removed in 0.1.2) | Historically defaulted to simulated operation; now normal operation only, still stopped on launch |
+| Test-mode agreement (superseded in 0.1.2) | Historically required matching modes; now rejects simulated messages from old senders |
 | Authenticated machine link | A shared per-installation connection key is required; UI stays loopback-only |
 | Local API protection | Host/origin validation and a per-process session token for local controls |
 | Persistent activity log | Human-readable activity with rotation; connection keys are never logged |
@@ -41,8 +48,8 @@ The automation logic is unchanged in this release. The source logo/icon and orig
 4. **On switch request failure:** the outcome is shown as unknown; the app waits for a fresh state instead of blindly retrying every two seconds. It does not claim that the output definitely remained unchanged if a command may already have reached vMix.
 5. **Health messages:** new five-second health messages supplement the unchanged 30-second state resend, allowing source health to be reported separately from its last confirmed playback state.
 6. **Wire protocol:** authenticated JSON `POST /signal` and detailed `GET /status` replace unauthenticated `/playing` and `/idle`. **Update both ends together; the original sender/server are not wire-compatible with the new app.** Core state-to-input behavior is unchanged.
-7. **Test mode:** original client sent nothing. New test client sends explicitly marked test health/state messages to a matching test receiver; neither side may issue a live switch through that pair.
-8. **Initial defaults:** localhost addresses replace the original hard-coded public deployment address; test mode defaults on; listener access defaults to this computer. Configure separate-computer network access explicitly.
+7. **Historical test mode (removed in 0.1.2):** versions 0.1.0–0.1.1 sent marked health/state messages to a matching receiver without switching. Current operation has no mode selection and refuses legacy simulated messages.
+8. **Initial defaults:** localhost addresses replace the original hard-coded public deployment address; automation starts stopped; listener access defaults to this computer. Configure separate-computer network access explicitly.
 9. **Timing of status reads:** the new app monitors vMix once per second while idle and retains 200 ms checks while waiting for an ad end. The original worker checked its command state every 200 ms but read vMix only when deciding whether to leave ads. Normal command handling can therefore add up to roughly one second of polling delay.
 10. **Input validation:** both configured vMix inputs must exist before switches are allowed. An already active target is not faded to again.
 

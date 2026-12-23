@@ -17,9 +17,8 @@ try {
     if (Test-Path -LiteralPath 'release-feed.json') { $buildArguments += @('--add-data', 'release-feed.json;.') }
     & $Python -m PyInstaller @buildArguments launch.pyw
     if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed.' }
-    Copy-Item -LiteralPath 'originals' -Destination 'dist/TMS User Interface/originals' -Recurse -Force
-    Copy-Item -LiteralPath 'docs' -Destination 'dist/TMS User Interface/docs' -Recurse -Force
-    Copy-Item -LiteralPath 'README.md','ADDED_FEATURES.md','CHANGELOG.md' -Destination 'dist/TMS User Interface' -Force
+    # Ship operator guidance only; source history and development records stay in GitHub.
+    Copy-Item -LiteralPath 'docs/OPERATOR_GUIDE.md' -Destination 'dist/TMS User Interface/README.md' -Force
     $appVersion = (& $Python -c 'from tms import __version__; print(__version__)').Trim()
     & $Python 'scripts/package_zip.py' $appVersion
     if ($LASTEXITCODE -ne 0) { throw 'Portable ZIP creation failed.' }

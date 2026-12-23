@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — Simplified operator interface
+
+- Remove all operator test-mode controls, indicators, messages, and runtime simulation behavior. Start automation now always runs normal operation; the app still starts stopped.
+- Migrate existing settings automatically, preserving addresses, keys, input numbers, timing, and an exact backup of the previous file.
+- Reject legacy simulated sender messages without switching output.
+- Replace bundled development documentation with a concise operator guide and clean up the old documents during installer upgrades.
+- Keep automated tests in the repository: 56 Python checks, 10 browser checks, and packaged startup/upgrade checks.
+- Preserve original scripts, normal switching rules, and connection-loss handling.
+
 ## 0.1.1 — TMS branding and simulated broadcast testing
 
 - Use the existing Total Media Sports logo and square icon in the interface, browser tab, executable, and installer.

@@ -34,7 +34,7 @@ class Application:
         self.state.event("Interface ready. Automation is stopped.")
 
     def status(self):
-        return {**self.state.snapshot(), "version": __version__, "role": self.settings.role, "dry_run": self.settings.dry_run, "updates": self.updates.snapshot()}
+        return {**self.state.snapshot(), "version": __version__, "role": self.settings.role, "updates": self.updates.snapshot()}
 
     def start(self):
         with self.lock:

@@ -16,7 +16,6 @@ def data_directory():
 @dataclass
 class Settings:
     role: str = "both"
-    dry_run: bool = True
     playout_url: str = "http://127.0.0.1:81/"
     receiver_url: str = "http://127.0.0.1:5050"
     listen_host: str = "127.0.0.1"
@@ -43,8 +42,6 @@ class Settings:
         obj = cls(**values)
         if obj.role not in ("both", "client", "server"):
             raise ValueError("Choose a valid computer role.")
-        if type(obj.dry_run) is not bool:
-            raise ValueError("Test mode must be on or off.")
         for name in ("playout_url", "receiver_url", "vmix_url"):
             value = getattr(obj, name)
             if not isinstance(value, str):
@@ -93,7 +90,20 @@ class Settings:
 def load_settings(directory):
     path = directory / "settings.json"
     if path.exists():
-        return Settings.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        original = path.read_bytes()
+        values = json.loads(original.decode("utf-8"))
+        legacy = isinstance(values, dict) and "dry_run" in values
+        if legacy:
+            if type(values.pop("dry_run")) is not bool:
+                raise ValueError("Saved settings are invalid. Restore a valid settings file.")
+        settings = Settings.from_dict(values)
+        if legacy:
+            # Retire the old option without changing addresses, keys, or timing.
+            backup = directory / "settings.pre-0.1.2.json"
+            if not backup.exists():
+                backup.write_bytes(original)
+            save_settings(directory, settings)
+        return settings
     settings = Settings(connection_key=secrets.token_urlsafe(24))
     save_settings(directory, settings)
     return settings

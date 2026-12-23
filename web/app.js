@@ -75,10 +75,7 @@ function fillSettings() {
         const input = form.elements.namedItem(name);
         if (!input)
             continue;
-        if (input instanceof HTMLInputElement && input.type === "checkbox")
-            input.checked = Boolean(value);
-        else
-            input.value = String(value);
+        input.value = String(value);
     }
     roleFields();
     setDirty(false);
@@ -87,7 +84,7 @@ function readSettings() {
     const values = { ...settings };
     for (const name of Object.keys(settings)) {
         const input = form.elements.namedItem(name);
-        values[name] = input instanceof HTMLInputElement && input.type === "checkbox" ? input.checked : numericSettings.has(name) ? Number(input.value) : input.value.trim();
+        values[name] = numericSettings.has(name) ? Number(input.value) : input.value.trim();
     }
     return values;
 }
@@ -110,9 +107,6 @@ function render(current) {
     const role = current.role;
     text("role-label", { both: "PlayoutONE + vMix", client: "PlayoutONE sender", server: "vMix receiver" }[role]);
     text("version-label", `Version ${current.version}`);
-    text("mode-badge", current.dry_run ? "Test mode" : "Live mode");
-    element("mode-badge").className = `badge ${current.dry_run ? "test" : "live"}`;
-    show("test-banner", current.dry_run);
     text("automation-label", current.stopping ? "Stopping…" : current.running ? "Running" : "Stopped");
     element("automation-dot").classList.toggle("running", current.running && !current.stopping);
     text("automation-description", current.running ? current.waiting_for_ad ? "Waiting for the current ad to finish before returning to studio." : "Monitoring in the background. You can leave this browser open or close it." : "Ready when you are. Review your settings, then start monitoring.");
@@ -135,7 +129,7 @@ function render(current) {
     text("output-title", current.active_input ? inputName(current.active_input) : role === "client" ? "See the vMix computer" : "No live reading");
     text("output-detail", current.active_input ? current.active_title || "Current input reported by vMix." : role === "client" ? "This computer monitors PlayoutONE. Output details are available in the receiver’s interface." : current.running ? "The current output has not been verified." : "Start automation to see the current output.");
     text("requested-value", inputName(current.requested));
-    text("switch-value", current.waiting_for_ad ? "Waiting for ad to finish" : current.last_switch?.simulated ? "Simulated · no command sent" : current.last_switch?.verified ? "Confirmed by vMix" : current.last_switch ? "Awaiting confirmation" : "No switch requested");
+    text("switch-value", current.waiting_for_ad ? "Waiting for ad to finish" : current.last_switch?.verified ? "Confirmed by vMix" : current.last_switch ? "Awaiting confirmation" : "No switch requested");
     const newest = current.events[0]?.id ?? 0;
     if (newest !== lastEvent) {
         lastEvent = newest;
@@ -177,7 +171,7 @@ function renderUpdates(update) {
     show("install-update", update.phase === "ready");
     disable("install-update", !connected || busy || !!appStatus?.running || !update.can_install);
     if (!update.can_install && update.phase === "available")
-        text("update-message", "Updates can be installed from the packaged Windows app. This is a development copy.");
+        text("update-message", "Install the Windows application to enable updates.");
 }
 async function refresh() {
     if (intentionallyClosed)

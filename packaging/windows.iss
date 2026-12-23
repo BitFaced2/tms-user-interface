@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
 #endif
 [Setup]
 AppId={{7CDA2B0A-E15A-488F-839D-A36F19D6209C}
@@ -24,6 +24,16 @@ UninstallDisplayIcon={app}\TMS User Interface.exe
 
 [Files]
 Source: "..\dist\TMS User Interface\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[InstallDelete]
+; Remove only the known development documents shipped by older versions.
+Type: files; Name: "{app}\docs\AUTOMATED_TESTING.md"
+Type: files; Name: "{app}\docs\RELEASING.md"
+Type: files; Name: "{app}\docs\BRANDING.md"
+Type: files; Name: "{app}\docs\overview.png"
+Type: dirifempty; Name: "{app}\docs"
+Type: files; Name: "{app}\ADDED_FEATURES.md"
+Type: files; Name: "{app}\CHANGELOG.md"
 
 [Icons]
 Name: "{autoprograms}\TMS User Interface"; Filename: "{app}\TMS User Interface.exe"

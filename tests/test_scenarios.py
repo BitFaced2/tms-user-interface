@@ -40,7 +40,7 @@ class BroadcastScenarioTests(unittest.TestCase):
         self.state = State(Path(self.temp.name))
         self.io = VirtualVmix()
         self.now = 0.0
-        self.engine = Engine(Settings(dry_run=False), self.state, self.io, lambda: self.now)
+        self.engine = Engine(Settings(), self.state, self.io, lambda: self.now)
 
     def tearDown(self):
         self.state.close()
@@ -160,7 +160,7 @@ class SeparateComputerTests(unittest.TestCase):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
-        common = dict(dry_run=False, connection_key="simulated-computer-pair-key", receiver_url=f"http://127.0.0.1:{port}",
+        common = dict(connection_key="simulated-computer-pair-key", receiver_url=f"http://127.0.0.1:{port}",
                       listen_port=port, playout_url=self.simulator.url + "/playout", vmix_url=self.simulator.url + "/vmix",
                       poll_seconds=0.2, delay_seconds=0.2, resend_seconds=5, connection_timeout=15)
         self.sender_state = State(Path(self.temp.name) / "sender")

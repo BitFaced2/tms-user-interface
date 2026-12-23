@@ -9,13 +9,17 @@ import urllib.request
 from pathlib import Path
 
 
-def main():
-    executable = Path(__file__).resolve().parent.parent / "dist" / "TMS User Interface" / "TMS User Interface.exe"
+def check_profile(executable, legacy=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
     with tempfile.TemporaryDirectory() as directory:
+        profile = Path(directory)
+        previous = {"role": "both", "connection_key": "packaged-upgrade-connection-key", "ads_input": "8", "studio_input": "1", "delay_seconds": 7, "dry_run": True}
+        original = json.dumps(previous, indent=2).encode("utf-8")
+        if legacy:
+            (profile / "settings.json").write_bytes(original)
         environment = dict(os.environ, TMS_DATA_DIR=directory)
         args = [str(executable), "--no-browser", "--port", str(port)]
         process = subprocess.Popen(args, env=environment, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -33,10 +37,24 @@ def main():
             headers = {"X-TMS-Token": token}
             with urllib.request.urlopen(urllib.request.Request(base + "/api/status", headers=headers)) as response:
                 status = json.load(response)
-                assert not status["running"] and status["dry_run"]
+                assert not status["running"] and "dry_run" not in status
+            with urllib.request.urlopen(urllib.request.Request(base + "/api/settings", headers=headers)) as response:
+                settings = json.load(response)
+                assert "dry_run" not in settings
+            saved = json.loads((profile / "settings.json").read_text(encoding="utf-8"))
+            assert "dry_run" not in saved
+            if legacy:
+                assert (profile / "settings.pre-0.1.2.json").read_bytes() == original
+                for key, value in previous.items():
+                    if key != "dry_run":
+                        assert settings[key] == saved[key] == value
             for path in ("/", "/app.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-icon.png"):
                 with urllib.request.urlopen(base + path) as response:
-                    assert response.status == 200 and response.read()
+                    content = response.read()
+                    assert response.status == 200 and content
+                    if path in ("/", "/app.js"):
+                        for removed in (b"dry_run", b"test-banner", b"mode-badge", b"Test mode", b"simulated"):
+                            assert removed not in content
             second = subprocess.run(args, env=environment, creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
             assert second.returncode == 0
             assert process.poll() is None
@@ -44,11 +62,23 @@ def main():
             with urllib.request.urlopen(request) as response:
                 assert response.status == 200
             assert process.wait(timeout=10) == 0
-            print("Packaged Windows app passed: stopped startup, test mode, all browser assets, single instance, clean exit.")
+            label = "legacy settings upgrade" if legacy else "fresh settings"
+            print(f"Packaged Windows app passed ({label}): stopped startup, normal operation only, browser assets, single instance, clean exit.")
         finally:
             if process.poll() is None:
                 process.terminate()
                 process.wait(timeout=10)
+
+
+def main():
+    package = Path(__file__).resolve().parent.parent / "dist" / "TMS User Interface"
+    executable = package / "TMS User Interface.exe"
+    guide = (package / "README.md").read_text(encoding="utf-8")
+    assert "Start automation" in guide and "test" not in guide.lower()
+    for development_file in ("tests", "docs", "ADDED_FEATURES.md", "CHANGELOG.md"):
+        assert not (package / development_file).exists()
+    check_profile(executable)
+    check_profile(executable, legacy=True)
 
 
 if __name__ == "__main__":
