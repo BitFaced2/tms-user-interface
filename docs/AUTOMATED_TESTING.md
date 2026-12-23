@@ -2,7 +2,7 @@
 
 Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts the deployment address from the original scripts or any real broadcast software.
 
-## Coverage in 0.1.2
+## Coverage in 0.1.3
 
 **56 Python checks and 10 browser checks passed locally.** The Windows CI workflow runs the same suites and checks the packaged executable. Browser screenshots are captured during the automated run.
 
@@ -26,6 +26,8 @@ Studio or game equipment is not needed to run the automated suite. Test code sup
 | Packaged Windows app | Fresh and upgraded profiles start stopped without a mode setting; all browser assets, operator-only documentation, existing-instance detection, and clean exit |
 
 The 25-cycle check uses a virtual clock; it is a repeatability check, not a long-duration hardware soak test. The full browser tests exercise real HTTP requests and background threads against fake equipment. Some test intervals are shortened to keep the suite quick; the original default timing is covered separately by the Python tests.
+
+For the 0.1.3 layout change, an additional browser inspection confirmed the stopped overview fits without page scrolling at 1920×960, 1440×900, 1366×768, 1366×680, and 1280×720 CSS pixels. At 1024×768 and 390×844 the page scrolls vertically without horizontal overflow. Expanded advanced settings remain reachable by scrolling. Warnings and unusually long content may require additional space.
 
 ## Run locally
 

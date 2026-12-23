@@ -20,16 +20,16 @@
       <button class="nav-item" data-view="settings"><span aria-hidden="true">⚙</span> Settings</button>
       <button class="nav-item" data-view="updates"><span aria-hidden="true">↓</span> Updates <span id="update-dot" class="nav-dot" hidden></span></button>
     </nav>
-    <div class="sidebar-bottom"><div class="local-label"><span class="dot"></span> Local workspace</div><p>Runs on this computer.<br>Your browser is the control panel.</p><span id="version-label">Version 0.1.2</span><button id="quit-button" class="text-button">Exit application</button></div>
+    <div class="sidebar-bottom"><div class="local-label"><span class="dot"></span> Local workspace</div><p>Runs on this computer.<br>Your browser is the control panel.</p><span id="version-label">Version 0.1.3</span><button id="quit-button" class="text-button">Exit application</button></div>
   </aside>
   <div class="workspace">
-    <header class="topbar"><span>Broadcast automation <span class="topbar-slash">/</span> <span id="breadcrumb">Overview</span></span><span class="computer-tag" id="role-label">Loading…</span></header>
+    <header class="topbar"><span>Broadcast automation <span class="topbar-slash">/</span> <span id="breadcrumb">Overview</span></span></header>
     <main id="main" tabindex="-1">
       <div id="offline-banner" class="notice danger" role="alert" hidden><strong>Control panel disconnected</strong><span>The displayed values are last known. Automation may still be running. Reopen the desktop shortcut or wait for the connection to recover.</span></div>
       <div id="error-banner" class="notice danger" role="alert" hidden></div>
       <div id="toast" class="toast" role="status" hidden></div>
       <section id="view-overview" class="view" aria-labelledby="overview-title">
-        <div class="page-heading"><div><div class="eyebrow">YOUR BROADCAST, AT A GLANCE</div><h1 id="overview-title">Automation overview</h1><p>Keep an eye on the connections. Let the automation handle the handoff.</p></div></div>
+        <div class="page-heading"><h1 id="overview-title">Automation overview</h1></div>
         <div id="warning-banner" class="notice warning" role="alert" hidden><strong>Connection needs attention</strong><ul id="warning-list"></ul></div>
         <section class="automation-panel" aria-labelledby="automation-title">
           <div class="automation-copy"><div class="section-label">AUTOMATION</div><h2 id="automation-title"><span id="automation-dot" class="status-orb"></span><span id="automation-label">Stopped</span></h2><p id="automation-description">Ready when you are. Review your settings, then start monitoring.</p></div>
@@ -63,7 +63,7 @@
       </section>
       <section id="view-updates" class="view" aria-labelledby="updates-title" hidden>
         <div class="page-heading"><div><div class="eyebrow">KEEP THINGS RUNNING SMOOTHLY</div><h1 id="updates-title">Application updates</h1><p>You choose when to install. Your settings and activity logs stay in place.</p></div></div>
-        <section class="panel update-panel"><div class="update-symbol" aria-hidden="true">↓</div><div><span class="section-label">INSTALLED VERSION</span><h2 id="update-current">0.1.2</h2><p id="update-message">Checking update configuration…</p><p id="update-available" hidden></p><div class="update-actions"><button id="check-update" class="button secondary">Check for updates</button><button id="download-update" class="button primary" hidden>Download update</button><button id="install-update" class="button primary" hidden>Install update</button></div></div></section>
+        <section class="panel update-panel"><div class="update-symbol" aria-hidden="true">↓</div><div><span class="section-label">INSTALLED VERSION</span><h2 id="update-current">0.1.3</h2><p id="update-message">Checking update configuration…</p><p id="update-available" hidden></p><div class="update-actions"><button id="check-update" class="button secondary">Check for updates</button><button id="download-update" class="button primary" hidden>Download update</button><button id="install-update" class="button primary" hidden>Install update</button></div></div></section>
         <section id="release-notes-panel" class="panel" hidden><h2>What’s new</h2><p id="release-notes" class="release-notes"></p></section>
         <div class="notice subtle"><div><strong>Install between broadcasts</strong><span>Stop automation on the computers being updated first. Installing restarts this app. vMix keeps its current output; review the connections before starting automation again.</span></div></div>
       </section>

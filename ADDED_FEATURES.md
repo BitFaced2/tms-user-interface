@@ -2,6 +2,12 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`; neither is edited.
 
+## Changed in 0.1.3
+
+- Remove the top-right computer-role badge and the two introductory lines above the overview. Computer role is still configured in Settings.
+- Compact the overview spacing, with additional adjustments for shorter desktop windows. Keep normal scrolling for expanded settings, warnings, and smaller screens; the sidebar can scroll in short windows too.
+- No changes to automation, connection handling, or saved settings.
+
 ## Changed in 0.1.2
 
 - Remove the operator test-mode checkbox, badge, banner, simulated-switch messages, and runtime simulation path. **Start automation** always runs normal operation; every launch still starts stopped.

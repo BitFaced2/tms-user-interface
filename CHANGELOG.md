@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 — Compact overview
+
+- Remove the top-right PlayoutONE/vMix role badge and the overview's introductory tagline and description.
+- Reduce header height, card padding, and vertical gaps so the overview fits shorter desktop windows.
+- Retain scrolling when expanded settings, warnings, long activity lists, or smaller windows need it.
+- Preserve automation behavior and saved settings.
+
 ## 0.1.2 — Simplified operator interface
 
 - Remove all operator test-mode controls, indicators, messages, and runtime simulation behavior. Start automation now always runs normal operation; the app still starts stopped.

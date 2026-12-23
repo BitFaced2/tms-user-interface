@@ -29,7 +29,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .topbar { border-top: 3px solid var(--brand-red); color: #6b7789; }
 .topbar-slash { color: #a6b0bf; }
 #breadcrumb { color: #233247; }
-.computer-tag { color: #56657a; }
 .eyebrow { color: #8f3d48; }
 .notice.subtle { background: #edf3fa; border-color: #d3dfed; color: #4e6580; }
 .notice.subtle strong { color: #284f78; }

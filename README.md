@@ -10,7 +10,7 @@ The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), 
 
 ## First use on Windows
 
-1. Install `TMS-Setup-0.1.2.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install `TMS-Setup-0.1.3.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
@@ -18,6 +18,8 @@ The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), 
 6. Check the connection indicators and the output reported by vMix. Use **Stop automation** when finished.
 
 Automation starts **stopped** on every application launch, including after an update. Closing the browser does **not** stop it. Use **Stop automation** to stop; use **Exit application** after stopping to close the background app. Opening the shortcut again reopens the existing instance.
+
+The overview uses compact spacing to fit typical desktop windows. Settings, expanded sections, warnings, and smaller windows can scroll as needed; controls are never hidden to force the page to fit.
 
 For development on this computer, the generated browser files are committed: double-click `launch.pyw` with Python 3.10+ installed. See [development](#development) if changing the interface.
 

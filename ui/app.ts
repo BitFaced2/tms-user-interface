@@ -109,7 +109,6 @@ function inputName(input: string | null) {
 function render(current: Status) {
   appStatus = current;
   const role = current.role;
-  text("role-label", { both: "PlayoutONE + vMix", client: "PlayoutONE sender", server: "vMix receiver" }[role]);
   text("version-label", `Version ${current.version}`);
   text("automation-label", current.stopping ? "Stopping…" : current.running ? "Running" : "Stopped");
   element("automation-dot").classList.toggle("running", current.running && !current.stopping);
