@@ -22,7 +22,7 @@ let renderedWarnings = "";
 let toastTimer: ReturnType<typeof setTimeout>;
 let intentionallyClosed = false;
 const form = element<HTMLFormElement>("settings-form");
-const numericSettings = new Set(["listen_port", "poll_seconds", "delay_seconds", "resend_seconds", "frozen_polls", "connection_timeout", "grace_ms", "end_margin_ms"]);
+const numericSettings = new Set(["listen_port", "poll_seconds", "play_delay_seconds", "idle_delay_seconds", "resend_seconds", "frozen_polls", "connection_timeout", "grace_ms", "end_margin_ms"]);
 
 async function api<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: { "X-TMS-Token": token, "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });

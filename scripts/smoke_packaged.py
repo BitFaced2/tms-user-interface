@@ -42,12 +42,16 @@ def check_profile(executable, legacy=False):
                 settings = json.load(response)
                 assert "dry_run" not in settings
             saved = json.loads((profile / "settings.json").read_text(encoding="utf-8"))
-            assert "dry_run" not in saved
+            assert "dry_run" not in saved and "delay_seconds" not in saved
             if legacy:
                 assert (profile / "settings.pre-0.1.2.json").read_bytes() == original
+                assert (profile / "settings.pre-0.1.5.json").read_bytes() == original
+                assert settings["play_delay_seconds"] == settings["idle_delay_seconds"] == 7
                 for key, value in previous.items():
-                    if key != "dry_run":
+                    if key not in ("dry_run", "delay_seconds"):
                         assert settings[key] == saved[key] == value
+            else:
+                assert (settings["poll_seconds"], settings["frozen_polls"], settings["play_delay_seconds"], settings["idle_delay_seconds"]) == (0.5, 3, 0, 8)
             for path in ("/", "/app.js", "/theme.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-automation-icon.png"):
                 with urllib.request.urlopen(base + path) as response:
                     content = response.read()

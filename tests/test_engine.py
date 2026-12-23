@@ -151,13 +151,63 @@ class ClientRecoveryTests(unittest.TestCase):
                 def signal(self, command, source_ok):
                     sent.append((tick[0], command, source_ok))
                     return {"vmix": "connected"}
-            engine = Engine(Settings(), state, IO(), lambda: tick[0])
+            engine = Engine(Settings(play_delay_seconds=5, idle_delay_seconds=5), state, IO(), lambda: tick[0])
             engine.stop_event = ClockEvent()
             engine.client_loop()
             self.assertIn((6, "playing", True), sent)
             self.assertIn((8, None, False), sent)
             self.assertFalse(any(command for tick, command, _ in sent if 8 <= tick < 15))
             self.assertIn((15, "playing", True), sent)
+            state.close()
+
+    def test_updated_sender_timing_ignores_short_gaps_and_delays_sustained_idle(self):
+        for resume in (False, True):
+            with self.subTest(resume=resume), tempfile.TemporaryDirectory() as directory:
+                state = State(Path(directory))
+                now = [0.0]
+                sent = []
+                class ClockEvent:
+                    def is_set(self): return now[0] >= 11
+                    def wait(self, seconds): now[0] += seconds
+                class IO:
+                    def playout(self):
+                        position = now[0] * 1000 if now[0] < 1 or (resume and now[0] >= 7) else 500
+                        return f"1\t{int(position)}\tAd"
+                    def signal(self, command, source_ok):
+                        if command:
+                            sent.append((now[0], command, source_ok))
+                        return {"vmix": "connected"}
+                engine = Engine(Settings(), state, IO(), lambda: now[0])
+                engine.stop_event = ClockEvent()
+                engine.client_loop()
+                expected = [(0.5, "playing", True)]
+                if not resume:
+                    expected.append((10.0, "idle", True))
+                self.assertEqual(sent, expected)
+                state.close()
+
+    def test_updated_sender_recovery_requires_new_position_movement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = State(Path(directory))
+            now = [0.0]
+            sent = []
+            class ClockEvent:
+                def is_set(self): return now[0] >= 4
+                def wait(self, seconds): now[0] += seconds
+            class IO:
+                def playout(self):
+                    if now[0] == 2:
+                        raise OSError("unavailable")
+                    return f"1\t{int(now[0] * 1000)}\tAd"
+                def signal(self, command, source_ok):
+                    sent.append((now[0], command, source_ok))
+                    return {"vmix": "connected"}
+            engine = Engine(Settings(), state, IO(), lambda: now[0])
+            engine.stop_event = ClockEvent()
+            engine.client_loop()
+            self.assertIn((2, None, False), sent)
+            self.assertFalse(any(command for time, command, _ in sent if 2 <= time < 3))
+            self.assertIn((3, "playing", True), sent)
             state.close()
 
 

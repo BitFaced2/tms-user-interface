@@ -162,7 +162,7 @@ class SeparateComputerTests(unittest.TestCase):
             port = sock.getsockname()[1]
         common = dict(connection_key="simulated-computer-pair-key", receiver_url=f"http://127.0.0.1:{port}",
                       listen_port=port, playout_url=self.simulator.url + "/playout", vmix_url=self.simulator.url + "/vmix",
-                      poll_seconds=0.2, delay_seconds=0.2, resend_seconds=5, connection_timeout=15)
+                      poll_seconds=0.2, play_delay_seconds=0.2, idle_delay_seconds=0.2, resend_seconds=5, connection_timeout=15)
         self.sender_state = State(Path(self.temp.name) / "sender")
         self.receiver_state = State(Path(self.temp.name) / "receiver")
         self.sender = Engine(Settings(role="client", **common), self.sender_state)

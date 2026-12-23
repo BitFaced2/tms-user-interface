@@ -20,7 +20,7 @@ class SettingsTests(unittest.TestCase):
             path = Path(folder)
             first = load_settings(path)
             self.assertNotIn("dry_run", first.to_dict())
-            self.assertEqual(first.delay_seconds, 5)
+            self.assertEqual((first.poll_seconds, first.frozen_polls, first.play_delay_seconds, first.idle_delay_seconds), (0.5, 3, 0, 8))
             first.ads_input = "8"
             save_settings(path, first)
             loaded = load_settings(path)
@@ -28,7 +28,7 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(loaded.connection_key, first.connection_key)
 
     def test_invalid_inputs_are_rejected(self):
-        for changed in ({"vmix_url": "file:///private"}, {"vmix_url": "http://user:pass@localhost"}, {"vmix_url": "http://localhost:bad"}, {"delay_seconds": float("nan")}, {"listen_port": True}, {"ads_input": "1"}, {"connection_key": "short"}, {"connection_timeout": 30}, {"receiver_url": "http://remote:5050"}):
+        for changed in ({"vmix_url": "file:///private"}, {"vmix_url": "http://user:pass@localhost"}, {"vmix_url": "http://localhost:bad"}, {"play_delay_seconds": float("nan")}, {"idle_delay_seconds": -1}, {"idle_delay_seconds": True}, {"listen_port": True}, {"ads_input": "1"}, {"connection_key": "short"}, {"connection_timeout": 30}, {"receiver_url": "http://remote:5050"}):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 Settings.from_dict(self.valid(**changed))
 
@@ -44,7 +44,7 @@ class SettingsTests(unittest.TestCase):
         for old_mode in (True, False):
             with self.subTest(old_mode=old_mode), tempfile.TemporaryDirectory() as folder:
                 directory = Path(folder)
-                current = self.valid(ads_input="8", delay_seconds=7.0)
+                current = self.valid(ads_input="8", play_delay_seconds=7.0, idle_delay_seconds=9.0)
                 old = {**current, "dry_run": old_mode}
                 original = json.dumps(old, indent=2).encode("utf-8")
                 (directory / "settings.json").write_bytes(original)
@@ -66,6 +66,45 @@ class SettingsTests(unittest.TestCase):
                     load_settings(directory)
                 self.assertEqual(path.read_bytes(), original)
                 self.assertFalse((directory / "settings.pre-0.1.2.json").exists())
+
+    def test_previous_default_timing_upgrades_without_changing_connections(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            expected = self.valid(ads_input="8")
+            old = {**expected, "poll_seconds": 1.0, "frozen_polls": 2, "delay_seconds": 5.0}
+            del old["play_delay_seconds"], old["idle_delay_seconds"]
+            original = json.dumps(old).encode()
+            (directory / "settings.json").write_bytes(original)
+            self.assertEqual(load_settings(directory).to_dict(), expected)
+            self.assertEqual((directory / "settings.pre-0.1.5.json").read_bytes(), original)
+            self.assertEqual(load_settings(directory).to_dict(), expected)
+            self.assertEqual((directory / "settings.pre-0.1.5.json").read_bytes(), original)
+
+    def test_custom_legacy_timing_is_preserved_with_separate_delays(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            expected = self.valid(play_delay_seconds=7, idle_delay_seconds=7, poll_seconds=0.8, frozen_polls=4)
+            old = {**expected, "delay_seconds": 7, "dry_run": False}
+            del old["play_delay_seconds"], old["idle_delay_seconds"]
+            original = json.dumps(old).encode()
+            (directory / "settings.json").write_bytes(original)
+            self.assertEqual(load_settings(directory).to_dict(), expected)
+            self.assertEqual((directory / "settings.pre-0.1.5.json").read_bytes(), original)
+            self.assertEqual((directory / "settings.pre-0.1.2.json").read_bytes(), original)
+
+    def test_invalid_legacy_timing_is_not_migrated(self):
+        for changes in ({"delay_seconds": True}, {"delay_seconds": float("nan")}, {"delay_seconds": -1}, {"delay_seconds": 5, "play_delay_seconds": 0}, {"delay_seconds": 5, "poll_seconds": True}):
+            with self.subTest(changes=changes), tempfile.TemporaryDirectory() as folder:
+                directory = Path(folder)
+                old = self.valid()
+                del old["play_delay_seconds"], old["idle_delay_seconds"]
+                old.update(changes)
+                original = json.dumps(old).encode()
+                (directory / "settings.json").write_bytes(original)
+                with self.assertRaises(ValueError):
+                    load_settings(directory)
+                self.assertEqual((directory / "settings.json").read_bytes(), original)
+                self.assertFalse((directory / "settings.pre-0.1.5.json").exists())
 
 
 class ApiTests(unittest.TestCase):

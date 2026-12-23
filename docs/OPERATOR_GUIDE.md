@@ -14,6 +14,8 @@ Use the **TMS User Interface** desktop shortcut. Your browser opens the control 
 
 The receiver must be reachable on the configured port, and the vMix Web Controller must be enabled. Ask the studio technician for help with network or firewall settings. Advanced timing normally does not need changing.
 
+The revised timing defaults check playback every half-second and request ads as soon as movement is detected. Three unchanged checks indicate idle, followed by an eight-second confirmation delay before requesting studio. The current ad may still need to finish. Advanced timing has separate ads and studio confirmation delays.
+
 ## Run automation
 
 The **Light/Dark** button at the top right changes the interface's appearance. It follows your computer's preference initially, then remembers your selection in this browser. It does not affect automation. If a browser extension changes the colors too, turn that extension off for this app's local address.

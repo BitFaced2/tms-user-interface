@@ -34,6 +34,38 @@ class PlaybackTests(unittest.TestCase):
         self.assertIsNone(confirmation.read("playing", 104.9))
         self.assertEqual(confirmation.read("playing", 105), "playing")
 
+    def test_updated_detector_uses_three_frozen_polls(self):
+        detector = PlaybackDetector()
+        states = [detector.read(f"1\t{position}") for position in (0, 500, 500, 500, 500, 1000)]
+        self.assertEqual(states, ["idle", "playing", "playing", "playing", "idle", "playing"])
+
+    def test_updated_delays_enter_ads_immediately_but_hold_idle_eight_seconds(self):
+        confirmation = Confirmation(0, 8)
+        self.assertEqual(confirmation.read("playing", 1), "playing")
+        self.assertEqual(confirmation.read("idle", 2), "playing")
+        self.assertEqual(confirmation.read("idle", 9.99), "playing")
+        self.assertEqual(confirmation.read("idle", 10), "idle")
+        self.assertEqual(confirmation.read("playing", 10.1), "playing")
+
+    def test_short_idle_gap_does_not_confirm_a_studio_return(self):
+        confirmation = Confirmation(0, 8)
+        self.assertEqual(confirmation.read("playing", 0), "playing")
+        self.assertEqual(confirmation.read("idle", 1), "playing")
+        self.assertEqual(confirmation.read("playing", 8.9), "playing")
+        self.assertEqual(confirmation.read("idle", 10), "playing")
+        self.assertEqual(confirmation.read("idle", 17.9), "playing")
+        self.assertEqual(confirmation.read("idle", 18), "idle")
+
+    def test_updated_idle_start_and_recovery_require_fresh_delay(self):
+        confirmation = Confirmation(0, 8)
+        self.assertIsNone(confirmation.read("idle", 0))
+        self.assertIsNone(confirmation.read("idle", 7.9))
+        self.assertEqual(confirmation.read("idle", 8), "idle")
+        confirmation.reset()
+        self.assertIsNone(confirmation.read("idle", 100))
+        self.assertIsNone(confirmation.read("idle", 107.9))
+        self.assertEqual(confirmation.read("idle", 108), "idle")
+
 
 class AdGateTests(unittest.TestCase):
     def ad(self, **changes):

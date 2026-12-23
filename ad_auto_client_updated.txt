@@ -1,0 +1,95 @@
+import re
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime
+
+SERVER_HOST        = "receiver.example.invalid"   # keep your working value
+SERVER_PORT        = 2300              # keep your working value
+
+PLAYOUTONE_HOST    = "127.0.0.1"
+PLAYOUTONE_PORT    = 81
+POLL_SECONDS       = 0.5
+FROZEN_POLLS       = 3       # about 1.5s without movement = paused/stopped
+PLAY_DELAY_SECONDS = 0.0     # go to ads immediately
+IDLE_DELAY_SECONDS = 8.0     # wait this long before going back to input 1
+RESEND_SECONDS     = 30
+DRY_RUN            = False
+
+QUERY_URL = (f"http://{PLAYOUTONE_HOST}:{PLAYOUTONE_PORT}/?c="
+             + urllib.parse.quote("GET CURRENT PLAYER POSITION_MS"))
+
+last_pos = None
+frozen = 0
+is_playing = False
+
+
+def ts():
+    return datetime.now().strftime("%H:%M:%S")
+
+
+def read_state():
+    global last_pos, frozen, is_playing
+    with urllib.request.urlopen(QUERY_URL, timeout=10) as r:
+        raw = r.read().decode("utf-8", errors="ignore").strip()
+    fields = raw.split("\t")
+    pos = fields[1].strip() if len(fields) > 1 else None
+
+    if pos is None or not re.fullmatch(r"-?\d+", pos):
+        pos = None
+        frozen, is_playing = 0, False
+    elif last_pos is not None:
+        if pos != last_pos:
+            frozen, is_playing = 0, True
+        else:
+            frozen += 1
+            if frozen >= FROZEN_POLLS:
+                is_playing = False
+    last_pos = pos
+    return ("playing" if is_playing else "idle"), raw
+
+
+def send(state):
+    if DRY_RUN:
+        print(f"[{ts()}] DRY RUN: would send {state}")
+        return
+    with urllib.request.urlopen(f"http://{SERVER_HOST}:{SERVER_PORT}/{state}", timeout=10) as r:
+        r.read()
+
+
+def main():
+    print(f"[{ts()}] DRY_RUN={DRY_RUN}  watching {QUERY_URL}")
+    candidate = None
+    candidate_since = 0.0
+    confirmed = None
+    sent_state = None
+    last_send = 0.0
+
+    while True:
+        try:
+            state, raw = read_state()
+            now = time.monotonic()
+            if state != candidate:
+                candidate, candidate_since = state, now
+                print(f"[{ts()}] state -> {state}   raw={raw!r}")
+            needed = PLAY_DELAY_SECONDS if candidate == "playing" else IDLE_DELAY_SECONDS
+            if now - candidate_since >= needed:
+                confirmed = candidate
+        except Exception as e:
+            print(f"[{ts()}] can't read PlayoutONE: {type(e).__name__}: {e}")
+
+        now = time.monotonic()
+        if confirmed and (confirmed != sent_state or now - last_send >= RESEND_SECONDS):
+            try:
+                send(confirmed)
+                print(f"[{ts()}] sent {confirmed}")
+                sent_state = confirmed
+                last_send = now
+            except Exception as e:
+                print(f"[{ts()}] send failed, will retry: {type(e).__name__}: {e}")
+
+        time.sleep(POLL_SECONDS)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,14 +1,15 @@
 # Automated broadcast simulations
 
-Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts the deployment address from the original scripts or any real broadcast software.
+Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts real broadcast software.
 
-## Coverage in 0.1.4
+## Coverage in 0.1.5
 
-**56 Python checks and 12 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
+**65 Python checks and 13 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
 
 | Scenario | What is checked |
 | --- | --- |
 | Original timing and transitions | Position-change detection, frozen polls, confirmation delay, 500 ms fade, ad-start grace, ad-end margin, next-item detection, and original wait deadline |
+| Updated sender timing | 0.5-second polling, three frozen checks, immediate playing confirmation, eight-second idle confirmation, short-gap rejection, fresh recovery, and persistence of separate delay controls |
 | Complete repeated breaks | 25 virtual-time studio → ads → studio cycles, exactly two switches per cycle, with no duplicates from repeated state messages |
 | End-to-end browser operation | Start the app, detect playback, show the actual simulated input, wait for the ad, then verify the return to studio |
 | Resumed playback during return | Cancel the pending studio return and keep ads selected |
@@ -19,7 +20,7 @@ Studio or game equipment is not needed to run the automated suite. Test code sup
 | Lost switch acknowledgment | Treat the outcome as unknown and avoid blindly repeating the command |
 | Separate computers | Separate sender/receiver engine instances communicate over real local HTTP; stopping the sender cancels the receiver's pending return |
 | Removed operator mode | No mode controls or messages in any operator view; no mode setting in the API; legacy simulated messages cannot switch output |
-| Settings migration | Old mode flag removed with other values preserved, exact backup retained, repeated loading safe, invalid legacy settings left untouched |
+| Settings migration | Old mode flag removed; old timing defaults upgraded and custom delays preserved; exact backups retained, repeated loading safe, invalid legacy settings left untouched |
 | Browser closed and reopened | Background automation keeps running and the connection warning is still visible on reopening |
 | Settings and interface | Persistence, disabled edits while running, unsaved changes, local-app disconnection, desktop/mobile layouts, and loaded TMS branding |
 | Light/dark theme | System-based default, remembered selection across reloads and navigation, system changes respecting the saved choice, and usable controls when browser storage is blocked |

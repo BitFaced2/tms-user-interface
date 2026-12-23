@@ -24,10 +24,11 @@ class Settings:
     vmix_url: str = "http://127.0.0.1:8088/api/"
     ads_input: str = "5"
     studio_input: str = "1"
-    poll_seconds: float = 1.0
-    delay_seconds: float = 5.0
+    poll_seconds: float = 0.5
+    play_delay_seconds: float = 0.0
+    idle_delay_seconds: float = 8.0
     resend_seconds: float = 30.0
-    frozen_polls: int = 2
+    frozen_polls: int = 3
     connection_timeout: float = 45.0
     grace_ms: int = 100
     end_margin_ms: int = 700
@@ -59,7 +60,8 @@ class Settings:
             raise ValueError("Receiver access must be this computer or the local network.")
         ranges = {
             "listen_port": (1024, 65535, int), "poll_seconds": (0.2, 10, float),
-            "delay_seconds": (0, 60, float), "resend_seconds": (5, 60, float),
+            "play_delay_seconds": (0, 60, float), "idle_delay_seconds": (0, 60, float),
+            "resend_seconds": (5, 60, float),
             "frozen_polls": (1, 20, int), "connection_timeout": (15, 180, float),
             "grace_ms": (0, 5000, int), "end_margin_ms": (0, 5000, int),
         }
@@ -96,12 +98,25 @@ def load_settings(directory):
         if legacy:
             if type(values.pop("dry_run")) is not bool:
                 raise ValueError("Saved settings are invalid. Restore a valid settings file.")
+        timing_upgrade = isinstance(values, dict) and "delay_seconds" in values
+        if timing_upgrade:
+            delay = values.pop("delay_seconds")
+            if (type(delay) not in (int, float) or not math.isfinite(delay) or not 0 <= delay <= 60
+                    or "play_delay_seconds" in values or "idle_delay_seconds" in values):
+                raise ValueError("Saved timing settings are invalid. Restore a valid settings file.")
+            # Upgrade the old defaults; retain deliberately different timing values.
+            values["play_delay_seconds"] = 0.0 if delay == 5 else delay
+            values["idle_delay_seconds"] = 8.0 if delay == 5 else delay
+            if type(values.get("poll_seconds")) in (int, float) and values["poll_seconds"] == 1:
+                values["poll_seconds"] = 0.5
+            if type(values.get("frozen_polls")) is int and values["frozen_polls"] == 2:
+                values["frozen_polls"] = 3
         settings = Settings.from_dict(values)
-        if legacy:
-            # Retire the old option without changing addresses, keys, or timing.
-            backup = directory / "settings.pre-0.1.2.json"
-            if not backup.exists():
-                backup.write_bytes(original)
+        if legacy or timing_upgrade:
+            for name, needed in (("settings.pre-0.1.2.json", legacy), ("settings.pre-0.1.5.json", timing_upgrade)):
+                backup = directory / name
+                if needed and not backup.exists():
+                    backup.write_bytes(original)
             save_settings(directory, settings)
         return settings
     settings = Settings(connection_key=secrets.token_urlsafe(24))

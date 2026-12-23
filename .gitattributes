@@ -1,5 +1,7 @@
 * text=auto
 ad_auto_client.txt -text
 ad_auto_server.txt -text
+ad_auto_client_updated.txt -text
+ad_auto_server_updated.txt -text
 originals/*.txt -text
 *.sh text eol=lf

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 — Updated sender timing and public repository
+
+- Apply the revised sender defaults: 0.5-second polling, three frozen-position checks, immediate playing confirmation, and eight-second idle confirmation.
+- Add separate ads/studio delay controls and migrate older settings with exact backups and preservation of custom values.
+- Restore the missing end of the supplied updated receiver's `serve_forever()` call; the app's receiver already had a complete startup path.
+- Keep connection-loss handling, ad-finish rules, authentication, and manual-override behavior intact.
+- Redact the deployment address from public reference scripts and Git history, retaining exact originals and old artifacts privately.
+- Record the supplied diff and review; expand coverage to 65 Python and 13 browser checks.
+
 ## 0.1.4 — Themes and custom application icon
 
 - Add a top-right light/dark toggle with a system-based default and a remembered browser preference.

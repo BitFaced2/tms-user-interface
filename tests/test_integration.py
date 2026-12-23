@@ -66,7 +66,7 @@ class IntegrationTests(unittest.TestCase):
         self.broadcast = Broadcast()
         port = self.broadcast.server.server_port
         receiver_port = available_port()
-        settings = Settings(playout_url=f"http://127.0.0.1:{port}/playout", vmix_url=f"http://127.0.0.1:{port}/vmix", receiver_url=f"http://127.0.0.1:{receiver_port}", listen_port=receiver_port, connection_key="test-connection-key-12345", poll_seconds=0.2, delay_seconds=0.2)
+        settings = Settings(playout_url=f"http://127.0.0.1:{port}/playout", vmix_url=f"http://127.0.0.1:{port}/vmix", receiver_url=f"http://127.0.0.1:{receiver_port}", listen_port=receiver_port, connection_key="test-connection-key-12345", poll_seconds=0.2, play_delay_seconds=0.2, idle_delay_seconds=0.2)
         self.engine = Engine(settings, self.state)
 
     def tearDown(self):

@@ -51,6 +51,21 @@ test('settings persist and unsaved edits block starting', async ({ page }) => {
   await page.screenshot({ path: 'artifacts/settings.png', fullPage: true });
 });
 
+test('separate ads and studio confirmation delays persist', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('summary').click();
+  await page.getByLabel('Ads confirmation delay (seconds)').fill('0');
+  await page.getByLabel('Studio confirmation delay (seconds)').fill('8');
+  await page.getByRole('button', { name: 'Save settings', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Settings saved.');
+  await page.reload();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('summary').click();
+  await expect(page.getByLabel('Ads confirmation delay (seconds)')).toHaveValue('0');
+  await expect(page.getByLabel('Studio confirmation delay (seconds)')).toHaveValue('8');
+  await expect(page.getByLabel('State confirmation delay (seconds)')).toHaveCount(0);
+});
+
 test('connection warnings remain visible and stopping leaves output alone', async ({ page }) => {
   // Use a local closed port, never the real PlayoutONE or vMix defaults.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

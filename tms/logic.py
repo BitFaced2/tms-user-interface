@@ -3,7 +3,7 @@ import re
 
 
 class PlaybackDetector:
-    def __init__(self, frozen_polls=2):
+    def __init__(self, frozen_polls=3):
         self.frozen_polls = frozen_polls
         self.last_pos = None
         self.frozen = 0
@@ -27,8 +27,9 @@ class PlaybackDetector:
 
 
 class Confirmation:
-    def __init__(self, delay):
-        self.delay = delay
+    def __init__(self, play_delay, idle_delay=None):
+        self.play_delay = play_delay
+        self.idle_delay = play_delay if idle_delay is None else idle_delay
         self.reset()
 
     def reset(self):
@@ -39,7 +40,8 @@ class Confirmation:
     def read(self, state, now):
         if state != self.candidate:
             self.candidate, self.since = state, now
-        if now - self.since >= self.delay:
+        delay = self.play_delay if self.candidate == "playing" else self.idle_delay
+        if now - self.since >= delay:
             self.confirmed = self.candidate
         return self.confirmed
 

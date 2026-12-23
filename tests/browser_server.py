@@ -30,7 +30,7 @@ def main():
             port = unused_port()
             app.save(Settings(playout_url=simulator.url + "/playout", vmix_url=simulator.url + "/vmix", listen_port=port,
                               receiver_url=f"http://127.0.0.1:{port}", connection_key="simulation-only-connection-key",
-                              poll_seconds=0.2, delay_seconds=0.2, resend_seconds=5, connection_timeout=15).to_dict())
+                              poll_seconds=0.2, play_delay_seconds=0.2, idle_delay_seconds=0.2, resend_seconds=5, connection_timeout=15).to_dict())
 
         class Handler(base_handler):
             def do_GET(self):

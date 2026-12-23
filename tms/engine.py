@@ -178,7 +178,7 @@ class Engine:
 
     def client_loop(self):
         detector = PlaybackDetector(self.settings.frozen_polls)
-        confirmation = Confirmation(self.settings.delay_seconds)
+        confirmation = Confirmation(self.settings.play_delay_seconds, self.settings.idle_delay_seconds)
         sent_state = None
         last_send = float("-inf")
         last_heartbeat = float("-inf")

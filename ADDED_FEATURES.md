@@ -1,6 +1,14 @@
 # Additions to the supplied scripts
 
-This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`; neither is edited.
+This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`. Their deployment address is redacted for public distribution; exact originals are retained privately.
+
+## Changed in 0.1.5
+
+- Apply the supplied sender revision: 0.5-second polling, three frozen checks, separate confirmation delays (ads 0 seconds, studio 8 seconds), and the existing 30-second resend interval.
+- Expose both delays in Advanced timing. Upgrade old default-valued settings; preserve customized values, mapping a custom legacy delay to both new fields. Save an exact settings backup before migration.
+- Repair the truncated final call in the updated standalone receiver reference. The working app receiver was unaffected.
+- Retain the app's connection-loss protections, authenticated link, verified output, and existing ad-finish behavior.
+- Publish sanitized code and history while retaining exact originals and old build artifacts privately. [Full script comparison and review](docs/SCRIPT_REVIEW.md).
 
 ## Added in 0.1.4
 
@@ -68,7 +76,7 @@ The automation logic is unchanged in this release. The source logo/icon and orig
 
 ## Preserved
 
-Position-change detection; two frozen polls; five-second confirmation; playing → ads and idle → studio; 30-second state resend; 500 ms fade; ad-start grace; end margin; ad title/position change detection; original ad-wait deadline; and no continuous reassertion against manual vMix changes.
+Position-change detection; playing → ads and idle → studio; 30-second state resend; 500 ms fade; ad-start grace; end margin; ad title/position change detection; original ad-wait deadline; and no continuous reassertion against manual vMix changes. The original two-frozen-poll/five-second timing was superseded by the supplied sender revision in 0.1.5, as recorded above.
 
 ## Distribution setup still required
 
