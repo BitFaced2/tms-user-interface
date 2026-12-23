@@ -2,13 +2,14 @@
 
 Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts real broadcast software.
 
-## Coverage in 0.1.5
+## Coverage in 0.1.6
 
-**65 Python checks and 13 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
+**66 Python checks and 13 browser checks.** The Windows CI workflow runs both suites and checks the packaged executable. Browser screenshots are captured during the automated run.
 
 | Scenario | What is checked |
 | --- | --- |
 | Original timing and transitions | Position-change detection, frozen polls, confirmation delay, 500 ms fade, ad-start grace, ad-end margin, next-item detection, and original wait deadline |
+| PlayoutONE HTTP command | Original `%20`-encoded spaces are sent; fake endpoints reject incorrect commands rather than returning playback data for every request |
 | Updated sender timing | 0.5-second polling, three frozen checks, immediate playing confirmation, eight-second idle confirmation, short-gap rejection, fresh recovery, and persistence of separate delay controls |
 | Complete repeated breaks | 25 virtual-time studio → ads → studio cycles, exactly two switches per cycle, with no duplicates from repeated state messages |
 | End-to-end browser operation | Start the app, detect playback, show the actual simulated input, wait for the ad, then verify the return to studio |

@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from tms.config import Settings
 from tms.engine import Engine
@@ -27,6 +27,7 @@ class Broadcast:
         self.position = 0
         self.active = "1"
         self.fail_playout = False
+        self.playout_queries = []
         self.switches = []
         broadcaster = self
         class Handler(BaseHTTPRequestHandler):
@@ -34,6 +35,11 @@ class Broadcast:
                 parts = urlsplit(self.path)
                 query = parse_qs(parts.query)
                 if parts.path == "/playout":
+                    broadcaster.playout_queries.append(parts.query)
+                    # A percent-decoding endpoint need not implement form-style '+' decoding.
+                    if unquote(parts.query) != "c=GET CURRENT PLAYER POSITION_MS":
+                        self.send_error(400)
+                        return
                     if broadcaster.fail_playout:
                         self.send_error(503)
                         return
@@ -92,6 +98,11 @@ class IntegrationTests(unittest.TestCase):
         self.assertIsNone(self.engine.desired)
         self.assertEqual(self.broadcast.switches, [("Fade", "5", "500")])
         self.assertEqual(self.broadcast.active, "5")
+
+    def test_playout_request_preserves_the_supplied_scripts_percent_encoding(self):
+        response = self.engine.io.playout()
+        self.assertEqual(response.split("\t")[1], "1000")
+        self.assertEqual(self.broadcast.playout_queries, ["c=GET%20CURRENT%20PLAYER%20POSITION_MS"])
 
     def test_receiver_rejects_wrong_connection_key_and_legacy_commands(self):
         self.engine.launch()

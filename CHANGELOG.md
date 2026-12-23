@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 — PlayoutONE request compatibility
+
+- Restore the supplied sender's HTTP command encoding: spaces in `GET CURRENT PLAYER POSITION_MS` are sent as `%20`, rather than form-style `+` characters.
+- Require simulated PlayoutONE endpoints to validate the command, and add an integration check for the exact original request encoding.
+- Keep playback detection, timing, connection settings, and output switching behavior unchanged. This fixes a compatibility difference found while investigating a studio report; the report's root cause still requires confirmation from that installation.
+
 ## 0.1.5 — Updated sender timing and public repository
 
 - Apply the revised sender defaults: 0.5-second polling, three frozen-position checks, immediate playing confirmation, and eight-second idle confirmation.

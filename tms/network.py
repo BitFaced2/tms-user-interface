@@ -2,7 +2,7 @@ import json
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -33,7 +33,8 @@ class Connections:
         self.settings = settings
 
     def playout(self):
-        query = urlencode({"c": "GET CURRENT PLAYER POSITION_MS"})
+        # Preserve the supplied script's URL encoding: command spaces are %20, not +.
+        query = urlencode({"c": "GET CURRENT PLAYER POSITION_MS"}, quote_via=quote)
         return fetch(f"{self.settings.playout_url}?{query}").decode("utf-8", errors="replace").strip()
 
     def signal(self, state, source_ok):

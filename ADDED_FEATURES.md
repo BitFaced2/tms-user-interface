@@ -2,6 +2,12 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`. Their deployment address is redacted for public distribution; exact originals are retained privately.
 
+## Changed in 0.1.6
+
+- Restore the original sender's percent-encoded HTTP command format for PlayoutONE compatibility.
+- Tighten the simulator and HTTP integration coverage so playback responses require the expected command.
+- No new operator controls or timing changes. The reported studio detection failure remains unconfirmed pending installation details.
+
 ## Changed in 0.1.5
 
 - Apply the supplied sender revision: 0.5-second polling, three frozen checks, separate confirmation delays (ads 0 seconds, studio 8 seconds), and the existing 30-second resend interval.

@@ -1,7 +1,7 @@
 """Loopback-only broadcast simulator for tests; never included in the app build."""
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 class BroadcastSimulator:
@@ -16,6 +16,9 @@ class BroadcastSimulator:
                 query = parse_qs(parts.query)
                 with simulator.lock:
                     if parts.path == "/playout":
+                        if unquote(parts.query) != "c=GET CURRENT PLAYER POSITION_MS":
+                            self.send_error(400)
+                            return
                         if simulator.fail_playout:
                             self.send_error(503)
                             return
