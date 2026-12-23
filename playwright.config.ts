@@ -7,9 +7,8 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:8876', viewport: { width: 1440, height: 1000 }, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   webServer: {
-    command: 'python -m tms.app --no-browser --port 8876',
+    command: 'python tests/browser_server.py',
     url: 'http://127.0.0.1:8876',
-    env: { TMS_DATA_DIR: '.test-data/browser' },
     reuseExistingServer: false,
     timeout: 15000,
   },

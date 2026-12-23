@@ -115,7 +115,7 @@ def make_handler(app):
                 return self.reply(200, app.status())
             if self.path == "/api/settings":
                 return self.reply(200, app.settings.to_dict())
-            static = {"/": "index.html", "/app.js": "app.js", "/styles.css": "styles.css", "/favicon.svg": "favicon.svg"}
+            static = {"/": "index.html", "/app.js": "app.js", "/styles.css": "styles.css", "/brand.css": "brand.css", "/tms-logo.png": "tms-logo.png", "/tms-icon.png": "tms-icon.png", "/favicon.ico": "tms-icon.png"}
             if self.path not in static:
                 return self.reply(404, {"error": "Not found."})
             path = bundle_root() / "web" / static[self.path]

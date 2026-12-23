@@ -1,8 +1,21 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type APIRequestContext } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+async function fixture(request: APIRequestContext, path: string, data?: unknown) {
+  const session = await (await request.get('/api/session')).json();
+  const options = { headers: { 'X-TMS-Token': session.token }, data };
+  const response = data === undefined ? await request.get(path, options) : await request.post(path, options);
+  expect(response.ok()).toBeTruthy();
+  return response.json();
+}
+
+test.beforeEach(async ({ page, request }) => {
+  await fixture(request, '/__test/reset', {});
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Start automation', exact: true })).toBeEnabled();
+});
+
+test.afterEach(async ({ request }) => {
+  await fixture(request, '/api/stop', {});
 });
 
 test('dashboard is stopped, readable, and has no browser errors', async ({ page }) => {
@@ -13,6 +26,9 @@ test('dashboard is stopped, readable, and has no browser errors', async ({ page 
   await expect(page.locator('#automation-label')).toHaveText('Stopped');
   await expect(page.locator('#mode-badge')).toHaveText('Test mode');
   await expect(page.locator('#activity-list')).toContainText('Interface ready');
+  const logo = page.getByRole('img', { name: 'Total Media Sports', exact: true });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: 'artifacts/overview.png', fullPage: true });
   expect(errors).toEqual([]);
 });
@@ -76,4 +92,72 @@ test('loss of the local app marks displayed readings as stale', async ({ page })
   await expect(page.locator('#offline-banner')).toBeVisible({ timeout: 6000 });
   await expect(page.getByRole('button', { name: 'Start automation', exact: true })).toBeDisabled();
   await expect(page.locator('#refreshed-label')).toContainText('last known');
+});
+
+test('a complete simulated ad break returns to studio only at the ad end', async ({ page, request }) => {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('checkbox', { name: /Test mode/ }).uncheck();
+  await page.getByRole('button', { name: 'Save settings', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Settings saved.');
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.getByRole('button', { name: 'Start automation', exact: true }).click();
+  await expect(page.locator('#output-title')).toHaveText('Ads · input 5', { timeout: 10000 });
+  await expect(page.locator('#switch-value')).toHaveText('Confirmed by vMix');
+  await fixture(request, '/__test/simulator', { playing: false });
+  await expect(page.locator('#switch-value')).toHaveText('Waiting for ad to finish', { timeout: 10000 });
+  await expect(page.locator('#output-title')).toHaveText('Ads · input 5');
+  await page.screenshot({ path: 'artifacts/simulated-ad-break.png', fullPage: true });
+  await fixture(request, '/__test/simulator', { ad_position: 9500 });
+  await expect(page.locator('#output-title')).toHaveText('Studio · input 1', { timeout: 10000 });
+  const simulation = await fixture(request, '/__test/simulator');
+  expect(simulation.switches).toEqual([
+    { function: 'Fade', input: '5', duration: '500' },
+    { function: 'Fade', input: '1', duration: '500' },
+  ]);
+});
+
+test('source loss holds the output, survives closing the tab, and recovers', async ({ page, request, context }) => {
+  const settings = await fixture(request, '/api/settings');
+  await fixture(request, '/api/settings', { ...settings, dry_run: false });
+  await page.reload();
+  await page.getByRole('button', { name: 'Start automation', exact: true }).click();
+  await expect(page.locator('#output-title')).toHaveText('Ads · input 5', { timeout: 10000 });
+  await fixture(request, '/__test/simulator', { playing: false });
+  await expect(page.locator('#switch-value')).toHaveText('Waiting for ad to finish', { timeout: 10000 });
+  await fixture(request, '/__test/simulator', { fail_playout: true });
+  await expect(page.locator('#warning-banner')).toContainText('PlayoutONE connection lost', { timeout: 10000 });
+  await fixture(request, '/__test/simulator', { ad_position: 9999 });
+  await expect(page.locator('#requested-value')).toHaveText('—');
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto('/');
+  await expect(reopened.locator('#automation-label')).toHaveText('Running');
+  await expect(reopened.locator('#output-title')).toHaveText('Ads · input 5');
+  await expect(reopened.locator('#warning-banner')).toContainText('PlayoutONE connection lost');
+  await reopened.screenshot({ path: 'artifacts/connection-loss.png', fullPage: true });
+  expect((await fixture(request, '/__test/simulator')).switches).toHaveLength(1);
+  await fixture(request, '/__test/simulator', { fail_playout: false });
+  await expect(reopened.locator('#output-title')).toHaveText('Studio · input 1', { timeout: 10000 });
+  await expect(reopened.locator('#warning-banner')).toBeHidden({ timeout: 10000 });
+  await reopened.close();
+});
+
+test('test mode simulates the entire handoff without any vMix commands', async ({ page, request }) => {
+  await page.getByRole('button', { name: 'Start automation', exact: true }).click();
+  await expect(page.locator('#switch-value')).toHaveText('Simulated · no command sent', { timeout: 10000 });
+  await expect(page.locator('#output-title')).toHaveText('Studio · input 1');
+  await fixture(request, '/__test/simulator', { playing: false });
+  await expect(page.locator('#requested-value')).toHaveText('Studio · input 1', { timeout: 10000 });
+  expect((await fixture(request, '/__test/simulator')).switches).toEqual([]);
+});
+
+test('unavailable vMix is shown as unverified rather than a stale on-air input', async ({ page, request }) => {
+  await page.getByRole('button', { name: 'Start automation', exact: true }).click();
+  await expect(page.locator('#vmix-state')).toHaveText('Connected', { timeout: 10000 });
+  await fixture(request, '/__test/simulator', { fail_vmix: true });
+  await expect(page.locator('#vmix-state')).toHaveText('Unavailable', { timeout: 10000 });
+  await expect(page.locator('#output-title')).toHaveText('No live reading');
+  await expect(page.locator('#warning-banner')).toContainText('vMix status is unavailable');
+  await fixture(request, '/__test/simulator', { fail_vmix: false });
+  await expect(page.locator('#vmix-state')).toHaveText('Connected', { timeout: 10000 });
 });

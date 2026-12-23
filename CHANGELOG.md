@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 — TMS branding and simulated broadcast testing
+
+- Use the existing Total Media Sports logo and square icon in the interface, browser tab, executable, and installer.
+- Apply the TMS red, blue, and charcoal palette while retaining green health and amber warning indicators.
+- Add a local broadcast simulator for browser tests, using isolated temporary settings and loopback-only endpoints.
+- Expand automated coverage to 53 Python checks and 10 browser checks, including 25 repeated complete ad breaks, source/vMix failures, recovery, and separate sender/receiver behavior.
+- Refresh the documentation screenshot and record asset provenance and simulation coverage.
+- Preserve existing switching behavior and both original scripts unchanged.
+
 ## 0.1.0 — Initial Windows preview
 
 - Preserve both supplied scripts unchanged.

@@ -1,11 +1,12 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.1.1"
 #endif
 [Setup]
 AppId={{7CDA2B0A-E15A-488F-839D-A36F19D6209C}
 AppName=TMS User Interface
 AppVersion={#AppVersion}
-AppPublisher=TMS User Interface
+AppPublisher=Total Media Sports
+SetupIconFile=..\build\tms.ico
 DefaultDirName={localappdata}\Programs\TMS User Interface
 DefaultGroupName=TMS User Interface
 DisableProgramGroupPage=yes

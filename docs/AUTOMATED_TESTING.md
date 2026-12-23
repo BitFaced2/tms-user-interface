@@ -1,0 +1,49 @@
+# Automated broadcast simulations
+
+Studio or game equipment is not needed to run the automated suite. Test code supplies local PlayoutONE and vMix HTTP responses, uses isolated temporary settings/logs, and records every simulated Fade command. It never contacts the deployment address from the original scripts or any real broadcast software.
+
+## Coverage in 0.1.1
+
+**53 Python checks and 10 browser checks passed locally.** The Windows CI workflow runs the same suites and checks the packaged executable. Browser screenshots are captured during the automated run.
+
+| Scenario | What is checked |
+| --- | --- |
+| Original timing and transitions | Position-change detection, frozen polls, confirmation delay, 500 ms fade, ad-start grace, ad-end margin, next-item detection, and original wait deadline |
+| Complete repeated breaks | 25 virtual-time studio → ads → studio cycles, exactly two switches per cycle, with no duplicates from repeated state messages |
+| End-to-end browser operation | Start the app, detect playback, show the actual simulated input, wait for the ad, then verify the return to studio |
+| Resumed playback during return | Cancel the pending studio return and keep ads selected |
+| PlayoutONE loss during an ad | Cancel pending return, hold the input even if the ad reaches its end, and show a persistent warning |
+| Recovery | A healthy heartbeat alone cannot replay discarded work; fresh playback state is required |
+| Sender timeout | Cancel stale work, including a signal that expires during a slow vMix status read |
+| vMix loss or invalid XML | Display unverified/unavailable status and issue no speculative switching commands |
+| Lost switch acknowledgment | Treat the outcome as unknown and avoid blindly repeating the command |
+| Separate computers | Separate sender/receiver engine instances communicate over real local HTTP; stopping the sender cancels the receiver's pending return |
+| Test mode | Read status and simulate the handoff without sending any vMix Fade commands; mismatched test/live modes are refused |
+| Browser closed and reopened | Background automation keeps running and the connection warning is still visible on reopening |
+| Settings and interface | Persistence, disabled edits while running, unsaved changes, local-app disconnection, desktop/mobile layouts, and loaded TMS branding |
+| Local API and updates | Origin/session checks, input validation, update-feed validation, corrupt download rejection, and trusted signer verification checks |
+| Packaged Windows app | No-console startup, stopped/test-mode defaults, all browser assets, existing-instance detection, and clean exit |
+
+The 25-cycle check uses a virtual clock; it is a repeatability check, not a long-duration hardware soak test. The full browser tests exercise real HTTP requests and background threads against fake equipment. Some test intervals are shortened to keep the suite quick; the original default timing is covered separately by the Python tests.
+
+## Run locally
+
+```powershell
+python -m unittest discover -s tests -v
+npm ci
+npm run build
+npx playwright install chromium
+npm run test:ui
+```
+
+After building the Windows executable:
+
+```powershell
+python scripts/smoke_packaged.py
+```
+
+`tests/browser_server.py` is a **test harness only**. Its `/__test/*` controls are not part of `tms/app.py`, are never bundled, and are not available in the installed application. Each browser test resets a temporary app profile; production settings are not changed.
+
+## Still requires real equipment
+
+Actual PlayoutONE/vMix versions and response formats; the correct studio/ad input assignments; playlist playback/audio behavior; real networking and Windows Firewall; and a supervised rehearsal of the broadcast handoff. The production signed-update channel also remains unconfigured. Simulations do not establish those deployment facts.

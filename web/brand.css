@@ -1,0 +1,90 @@
+/* TMS identity, layered over the shared layout. Health and warning colors retain their meaning. */
+:root {
+  --brand-red: #d91522;
+  --brand-blue: #005daa;
+  --charcoal: #13171e;
+  --muted: #647080;
+  --line: #dfe4ea;
+  color: #202936;
+  background: #f3f5f7;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline-color: #438fcb;
+}
+.sidebar { background: var(--charcoal); border-color: #202733; padding-top: 29px; }
+.brand { flex-direction: column; gap: 14px; padding: 0 2px; color: #fff; }
+.brand img { display: block; width: 184px; height: auto; border-radius: 3px; }
+.brand-sub { font-size: 8px; letter-spacing: 2px; color: #aeb8c6; }
+.nav-caption { color: #8693a5; margin-top: 39px; }
+.nav-item { color: #b7c1cf; border: 1px solid transparent; }
+.nav-item.selected { background: #2b1b23; border-color: #54222e; color: #fff; box-shadow: inset 3px 0 0 var(--brand-red); }
+.nav-item.selected > span:first-child { color: #ff6170; }
+.nav-item:hover { background: #232a35; color: #fff; }
+.sidebar-bottom { border-color: #2b3340; }
+.sidebar-bottom p { color: #98a4b5; }
+.sidebar-bottom > span { color: #8593a7; }
+.sidebar-bottom .text-button { color: #b9c7da; }
+.local-label { color: #d2dbe7; }
+.sidebar .dot { background: #75be91; }
+.topbar { border-top: 3px solid var(--brand-red); color: #6b7789; }
+.topbar-slash { color: #a6b0bf; }
+#breadcrumb { color: #233247; }
+.computer-tag { color: #56657a; }
+.eyebrow { color: #8f3d48; }
+.notice.subtle { background: #edf3fa; border-color: #d3dfed; color: #4e6580; }
+.notice.subtle strong { color: #284f78; }
+.notice.subtle .text-button, .notice-icon { color: var(--brand-blue); }
+.section-label { color: #69798e; }
+.status-orb { background: #a8b1be; box-shadow: 0 0 0 5px #f0f2f5; }
+.status-orb.running { background: #398258; box-shadow: 0 0 0 5px #e9f4ed; }
+.automation-actions > span { color: #6e7d90; }
+.button.primary { background: var(--brand-blue); }
+.button.primary:hover:not(:disabled) { background: #004b8b; }
+.button.secondary { border-color: #d7dfe9; color: #40546c; }
+.button.secondary:hover:not(:disabled) { background: #f0f4f9; }
+.button.stop { border-color: #dfb4bb; color: #a62234; }
+.text-button { color: var(--brand-blue); }
+.section-heading > span { color: #6f7f93; }
+.card-symbol { border-color: #d9e3ee; color: #456b91; background: #f3f7fb; }
+.connection-state { color: #6d7b8e; }
+.connection-state.connected { color: #34754c; }
+.connection-state.unavailable { color: #996017; }
+.connection-card p { color: #6d7b8c; }
+.card-detail { border-color: #eaf0f5; color: #5c6c81; }
+.output-panel h2 { font-size: 24px; margin: 18px 0 7px; }
+.output-panel > p { color: #66778c; }
+.output-divider { background: #e9eef5; }
+.key-value > span { color: #6b7c92; }
+.output-note { background: #f2f5f9; color: #5f748e; }
+.activity-list .event-dot { background: #5a88b6; }
+.activity-list li.warning .event-dot { background: #c08b3a; }
+.activity-list p { color: #45566d; }
+.activity-list time { color: #75849a; }
+.empty-state { color: #6f8096; }
+.workspace-footer { color: #6b7c90; }
+.form-panel label, .advanced label { color: #3c5069; }
+input:not([type=checkbox]), select { background: #fcfdff; border-color: #d5dfea; color: #2b405c; }
+.field-help { color: #697b94; }
+.toggle-field { background: #f2f5f9; }
+input[type=checkbox] { accent-color: var(--brand-blue); }
+.form-description { color: #62758e; }
+.advanced summary > span { color: #6c7f98; }
+.form-actions > span { color: #60748f; }
+.update-symbol { background: #edf3fa; color: var(--brand-blue); }
+.update-panel p { color: #60748f; }
+.release-notes { color: #546c8d; }
+.nav-dot { background: #efb349; }
+.toast { background: #163e6a; }
+dialog { color: #263c5b; }
+dialog::backdrop { background: #131e305c; }
+dialog p { color: #5c7394; }
+@media (max-width: 1100px) {
+  .brand img { width: 154px; }
+  .brand-sub { font-size: 7px; letter-spacing: 1.5px; }
+}
+@media (max-width: 760px) {
+  .sidebar { padding-top: 16px; border-bottom-color: #202733; }
+  .brand { flex-direction: row; justify-content: space-between; padding: 0; }
+  .brand img { width: 116px; height: auto; }
+  .brand-sub { max-width: 110px; line-height: 1.8; text-align: right; }
+}

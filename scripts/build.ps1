@@ -11,7 +11,9 @@ try {
         & $Python -m unittest discover -s tests -v
         if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
     }
-    $buildArguments = @('--noconfirm', '--clean', '--windowed', '--onedir', '--name', 'TMS User Interface', '--add-data', 'web;web')
+    & $Python 'scripts/prepare_icon.py'
+    if ($LASTEXITCODE -ne 0) { throw 'Windows icon preparation failed.' }
+    $buildArguments = @('--noconfirm', '--clean', '--windowed', '--onedir', '--name', 'TMS User Interface', '--icon', 'build/tms.ico', '--add-data', 'web;web')
     if (Test-Path -LiteralPath 'release-feed.json') { $buildArguments += @('--add-data', 'release-feed.json;.') }
     & $Python -m PyInstaller @buildArguments launch.pyw
     if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed.' }

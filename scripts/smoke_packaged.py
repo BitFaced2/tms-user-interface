@@ -34,7 +34,7 @@ def main():
             with urllib.request.urlopen(urllib.request.Request(base + "/api/status", headers=headers)) as response:
                 status = json.load(response)
                 assert not status["running"] and status["dry_run"]
-            for path in ("/", "/app.js", "/styles.css", "/favicon.svg"):
+            for path in ("/", "/app.js", "/styles.css", "/brand.css", "/tms-logo.png", "/tms-icon.png"):
                 with urllib.request.urlopen(base + path) as response:
                     assert response.status == 200 and response.read()
             second = subprocess.run(args, env=environment, creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)

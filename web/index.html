@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TMS · Broadcast automation</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Total Media Sports · Broadcast automation</title>
+  <meta name="theme-color" content="#13171e">
+  <link rel="icon" href="/tms-icon.png" type="image/png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/brand.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <aside class="sidebar" aria-label="Application">
-    <a class="brand" href="/" aria-label="TMS home"><img src="/favicon.svg" alt="" width="38" height="38"><span>TMS<span class="brand-sub">BROADCAST TOOLS</span></span></a>
+    <a class="brand" href="/" aria-label="Total Media Sports home"><img src="/tms-logo.png" alt="Total Media Sports" width="890" height="526"><span class="brand-sub">BROADCAST AUTOMATION</span></a>
     <p class="nav-caption">WORKSPACE</p>
     <nav aria-label="Main navigation">
       <button class="nav-item selected" data-view="overview" aria-current="page"><span aria-hidden="true">◫</span> Overview</button>
       <button class="nav-item" data-view="settings"><span aria-hidden="true">⚙</span> Settings</button>
       <button class="nav-item" data-view="updates"><span aria-hidden="true">↓</span> Updates <span id="update-dot" class="nav-dot" hidden></span></button>
     </nav>
-    <div class="sidebar-bottom"><div class="local-label"><span class="dot"></span> Local workspace</div><p>Runs on this computer.<br>Your browser is the control panel.</p><span id="version-label">Version 0.1.0</span><button id="quit-button" class="text-button">Exit application</button></div>
+    <div class="sidebar-bottom"><div class="local-label"><span class="dot"></span> Local workspace</div><p>Runs on this computer.<br>Your browser is the control panel.</p><span id="version-label">Version 0.1.1</span><button id="quit-button" class="text-button">Exit application</button></div>
   </aside>
   <div class="workspace">
     <header class="topbar"><span>Broadcast automation <span class="topbar-slash">/</span> <span id="breadcrumb">Overview</span></span><span class="computer-tag" id="role-label">Loading…</span></header>
@@ -62,7 +64,7 @@
       </section>
       <section id="view-updates" class="view" aria-labelledby="updates-title" hidden>
         <div class="page-heading"><div><div class="eyebrow">KEEP THINGS RUNNING SMOOTHLY</div><h1 id="updates-title">Application updates</h1><p>You choose when to install. Your settings and activity logs stay in place.</p></div></div>
-        <section class="panel update-panel"><div class="update-symbol" aria-hidden="true">↓</div><div><span class="section-label">INSTALLED VERSION</span><h2 id="update-current">0.1.0</h2><p id="update-message">Checking update configuration…</p><p id="update-available" hidden></p><div class="update-actions"><button id="check-update" class="button secondary">Check for updates</button><button id="download-update" class="button primary" hidden>Download update</button><button id="install-update" class="button primary" hidden>Install update</button></div></div></section>
+        <section class="panel update-panel"><div class="update-symbol" aria-hidden="true">↓</div><div><span class="section-label">INSTALLED VERSION</span><h2 id="update-current">0.1.1</h2><p id="update-message">Checking update configuration…</p><p id="update-available" hidden></p><div class="update-actions"><button id="check-update" class="button secondary">Check for updates</button><button id="download-update" class="button primary" hidden>Download update</button><button id="install-update" class="button primary" hidden>Install update</button></div></div></section>
         <section id="release-notes-panel" class="panel" hidden><h2>What’s new</h2><p id="release-notes" class="release-notes"></p></section>
         <div class="notice subtle"><div><strong>Install between broadcasts</strong><span>Stop automation on the computers being updated first. Installing restarts this app. vMix keeps its current output; review the connections before starting automation again.</span></div></div>
       </section>

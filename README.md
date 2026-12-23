@@ -10,7 +10,7 @@ The supplied scripts are preserved byte-for-byte in [`originals/`](originals/), 
 
 ## First use on Windows
 
-1. Install `TMS-Setup-0.1.0.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
+1. Install `TMS-Setup-0.1.1.exe`, or extract the entire portable Windows ZIP. Open **TMS User Interface** from the desktop shortcut or run `TMS User Interface.exe` in the extracted folder.
 2. The interface opens at `http://127.0.0.1:8765`. No Python, Node.js, or terminal is required for a packaged build.
 3. Open **Settings**. Select **Both** if PlayoutONE and vMix are on this computer, **Sender** for a PlayoutONE-only computer, or **Receiver** for a vMix-only computer.
 4. Enter the addresses and vMix input numbers. Save the settings.
@@ -101,6 +101,10 @@ npm run test:ui
 ```
 
 Tests use simulated/local HTTP endpoints. They do not contact the deployment address in the supplied scripts, a real PlayoutONE installation, or a real vMix installation. Real broadcast interoperability still needs a supervised rehearsal.
+
+The current automated suite includes **53 Python checks and 10 browser checks**, including complete ad breaks, lost connections, recovery, separate sender/receiver instances, and closing/reopening the browser while automation continues. [See the simulation coverage and commands.](docs/AUTOMATED_TESTING.md)
+
+The app uses the existing Total Media Sports logo and square icon, with red, blue, and charcoal styling. [Brand asset provenance](docs/BRANDING.md).
 
 To build the no-console Windows app:
 

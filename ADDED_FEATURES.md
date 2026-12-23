@@ -2,6 +2,14 @@
 
 This ledger separates preserved automation from additions and intentional changes. The baseline is `originals/ad_auto_client.txt` and `originals/ad_auto_server.txt`; neither is edited.
 
+## Added in 0.1.1
+
+- Existing Total Media Sports logo and square icon applied to the interface, browser tab, Windows executable, and installer. The theme uses TMS red, blue, and charcoal; status colors keep their operational meanings.
+- Local broadcast simulator and expanded automated coverage: complete breaks, pending-return cancellation, timeouts, recovery, separate sender/receiver instances, and continued background operation after closing the browser.
+- Test-only simulator endpoints are not included in the packaged app or production API.
+
+The automation logic is unchanged in this release. The source logo/icon and original scripts are preserved unchanged. See [branding provenance](docs/BRANDING.md) and [test coverage](docs/AUTOMATED_TESTING.md).
+
 ## Implemented in 0.1.0
 
 | Addition | User-visible behavior |
