@@ -6,8 +6,11 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .logic import AdGate, Confirmation, PlaybackDetector
+from .logic import Confirmation, PlaybackDetector
 from .network import Connections
+
+# An ad switched away from below this percentage restarts at the next break.
+MIN_AD_PERCENT = 90
 
 
 class Receiver(ThreadingHTTPServer):
@@ -31,7 +34,7 @@ class Engine:
         self.desired = None
         self.applied = None
         self.pending_verification = None
-        self.gate = AdGate(settings.grace_ms, settings.end_margin_ms)
+        self.cutoff = None  # ad that was switched away from, awaiting rewind
 
     def launch(self):
         try:
@@ -84,7 +87,6 @@ class Engine:
 
     def invalidate(self):
         self.desired = None
-        self.gate.reset()
         self.pending_verification = None
         self.state.set(requested=None, waiting_for_ad=False)
 
@@ -115,7 +117,6 @@ class Engine:
                 if command is not None:
                     target = self.settings.ads_input if command == "playing" else self.settings.studio_input
                     if target != self.desired:
-                        self.gate.reset()
                         self.state.event("Ads requested." if command == "playing" else "Studio requested.")
                     self.desired = target
                     self.state.set(requested=target)
@@ -238,6 +239,23 @@ class Engine:
                 self.state.warning("sender", "Sender connection lost. Output left unchanged; check the PlayoutONE computer.")
             return self.source_ok and self.last_signal is not None
 
+    def reposition_ad(self):
+        cutoff, self.cutoff = self.cutoff, None
+        number = self.settings.ads_input
+        try:
+            self.io.command("Pause", Input=number)
+            if cutoff["percent"] >= MIN_AD_PERCENT:
+                # Played enough: move on, unless vMix already advanced by itself.
+                if self.io.input_title(number) == cutoff["title"]:
+                    self.io.command("NextItem", Input=number)
+                message = "Ad played far enough; ready for the next break."
+            else:
+                message = f"Ad cut off at {int(cutoff['percent'])}%; it will restart next break."
+            self.io.command("SetPosition", Input=number, Value=0)
+            self.state.event(message)
+        except Exception:
+            self.state.event("Could not rewind the ad. Check the ads input in vMix.", "warning")
+
     def server_tick(self):
         self.expire_signal(self.clock())
         try:
@@ -261,25 +279,21 @@ class Engine:
                     self.state.warning("switch", None)
                 elif now - requested_at > 2:
                     self.state.warning("switch", f"vMix accepted a switch to input {target}, but its output has not confirmed the change. Check vMix.")
+            if self.cutoff and now >= self.cutoff["due"] and observed["active"] != self.settings.ads_input:
+                self.reposition_ad()
             if self.stop_event.is_set() or not self.expire_signal(now) or self.desired is None:
                 return True
             want = self.desired
             if want == self.applied:
-                self.gate.reset()
-                self.state.set(waiting_for_ad=False)
                 return True
             if observed["active"] == want:
                 self.applied = want
-                self.gate.reset()
-                self.state.set(waiting_for_ad=False)
                 return True
-            if want == self.settings.studio_input and not self.gate.ready(observed["ad"], now):
-                if not self.state.snapshot()["waiting_for_ad"]:
-                    self.state.event("Waiting for the current ad to finish before returning to studio.")
-                self.state.set(waiting_for_ad=True)
-                return True
-            self.gate.reset()
-            self.state.set(waiting_for_ad=False)
+            ad = None
+            if want == self.settings.studio_input:
+                ad = observed["ad"]  # read just before switching away
+            elif self.cutoff:
+                self.reposition_ad()  # ads requested again before the rewind ran
             try:
                 self.io.switch(want)
             except Exception:
@@ -287,6 +301,9 @@ class Engine:
                 self.state.warning("switch", "vMix did not acknowledge the switch. Its outcome is unknown; check the output. Waiting for fresh playback information.")
                 return False
             self.pending_verification = (want, self.clock())
+            if ad and ad["dur"] > 0:
+                # Wait out the 500 ms fade so viewers do not see the ad jump.
+                self.cutoff = {"due": self.clock() + 0.8, "title": ad["title"], "percent": 100 * ad["pos"] / ad["dur"]}
             self.state.event(f"Requested a fade to input {want}; awaiting vMix confirmation.")
             self.state.set(last_switch={"input": want, "verified": False})
             self.applied = want
@@ -295,6 +312,5 @@ class Engine:
     def server_loop(self):
         while not self.stop_event.is_set():
             healthy = self.server_tick()
-            # Preserve the original 200 ms ad-end checks; idle monitoring needs only 1 Hz.
-            interval = 0.2 if healthy and self.gate.hold else 1.0
+            interval = 0.2 if healthy and self.cutoff else 1.0
             self.stop_event.wait(interval)

@@ -45,13 +45,17 @@ class Connections:
             raise ValueError("The receiver did not acknowledge this signal.")
         return response
 
-    def vmix(self):
+    def status_xml(self):
         data = fetch(self.settings.vmix_url)
         if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
             raise ValueError("Unexpected XML declaration.")
         root = ET.fromstring(data)
         if root.tag != "vmix" or not root.findtext("active"):
             raise ValueError("The address did not return vMix status.")
+        return root
+
+    def vmix(self):
+        root = self.status_xml()
         active = root.findtext("active")
         inputs = {node.get("number"): node for node in root.findall("./inputs/input")}
         if self.settings.ads_input not in inputs or self.settings.studio_input not in inputs:
@@ -61,6 +65,15 @@ class Connections:
         ad = None if ad_node is None else {"pos": int(ad_node.get("position", "0")), "dur": int(ad_node.get("duration", "0")), "state": ad_node.get("state"), "title": ad_node.get("title")}
         return {"active": active, "title": current.get("title") if current is not None else None, "ad": ad}
 
-    def switch(self, input_number):
-        query = urlencode({"Function": "Fade", "Input": input_number, "Duration": 500})
+    def input_title(self, input_number):
+        for node in self.status_xml().findall("./inputs/input"):
+            if node.get("number") == input_number:
+                return node.get("title")
+        return None
+
+    def command(self, function, **params):
+        query = urlencode({"Function": function, **params})
         fetch(f"{self.settings.vmix_url}?{query}")
+
+    def switch(self, input_number):
+        self.command("Fade", Input=input_number, Duration=500)
